@@ -108,6 +108,7 @@ export async function action({ request }: ActionFunctionArgs) {
     case 'remove-address':
       if (!newEmailsEnabled || !address)
         throw new Response(null, { status: 400 })
+      if (address === user.email) throw new Response(null, { status: 403 })
       await removeUserEmailAddress(user.sub, address)
       break
     case 'verify-address':
@@ -230,10 +231,16 @@ export default function () {
           )}
           <p className="usa-paragraph">
             You may associate other email addresses with your account. Only
-            verified email addresses may recieve email notifications.
+            verified email addresses may recieve email notifications. The email
+            tied to your login for this account may not be removed from this
+            list.
           </p>
           {validEmails.map((item) => (
-            <EmailForm key={item.address} item={item} />
+            <EmailForm
+              key={item.address}
+              item={item}
+              canRemove={item.address !== email}
+            />
           ))}
           <newEmailFetcher.Form method="POST" ref={formRef}>
             <input type="hidden" name="intent" value="new-email" />
@@ -268,7 +275,13 @@ export default function () {
   )
 }
 
-function EmailForm({ item }: { item: EmailItem }) {
+function EmailForm({
+  item,
+  canRemove,
+}: {
+  item: EmailItem
+  canRemove: Boolean
+}) {
   const updateEmailsFetcher = useFetcher<typeof action>()
   const ref = useRef<ModalRef>(null)
   const verifyRef = useRef<ModalRef>(null)
@@ -299,15 +312,17 @@ function EmailForm({ item }: { item: EmailItem }) {
                 Resend Verification Email
               </ModalToggleButton>
             )}
-            <ModalToggleButton
-              opener
-              modalRef={ref}
-              type="button"
-              className="usa-button--secondary"
-              disabled={updateEmailsFetcher.state !== 'idle'}
-            >
-              Remove
-            </ModalToggleButton>
+            {canRemove && (
+              <ModalToggleButton
+                opener
+                modalRef={ref}
+                type="button"
+                className="usa-button--secondary"
+                disabled={updateEmailsFetcher.state !== 'idle'}
+              >
+                Remove
+              </ModalToggleButton>
+            )}
           </ToolbarButtonGroup>
         </div>
       </Grid>
