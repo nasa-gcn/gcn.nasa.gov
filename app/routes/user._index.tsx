@@ -231,9 +231,9 @@ export default function () {
           )}
           <p className="usa-paragraph">
             You may associate other email addresses with your account. Only
-            verified email addresses may recieve email notifications. The email
-            tied to your login for this account may not be removed from this
-            list.
+            verified email addresses may recieve email notifications. This does
+            not apply to Circular Submission. The email tied to your login for
+            this account may not be removed from this list.
           </p>
           {validEmails.map((item) => (
             <EmailForm
