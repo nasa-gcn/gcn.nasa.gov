@@ -79,10 +79,10 @@ export async function addNewUserEmail(sub: string, address: string) {
 
 export async function removeUserEmailAddress(sub: string, address: string) {
   const userEmails = (await getAllUserEmails(sub)).filter(
-    (item) => item.address !== address
+    (item) => item.address !== address && item.verified
   )
   if (userEmails.length === 0)
-    // There should always be at least 1
+    // There should always be at least 1 verified email
     throw new Response(null, { status: 409 })
   const db = await tables()
   await db.users.update({
