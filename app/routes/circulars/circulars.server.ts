@@ -30,6 +30,7 @@ import {
   manageSynonymOnVersionUpdates,
   tryInitSynonym,
 } from '../synonyms/synonyms.server'
+import type { EventTypePreference } from '../user.email/email_circulars.server'
 import {
   bodyIsValid,
   eventTypesAreValid,
@@ -46,7 +47,6 @@ import type {
   CircularChangeRequestKeys,
   CircularMetadata,
 } from './circulars.lib'
-import type { EmailSubscription } from '~/lib/email.server'
 import { sendEmail, sendEmailBulk } from '~/lib/email.server'
 import { feature, origin } from '~/lib/env.server'
 import { truncateJsonMaxBytes } from '~/lib/utils'
@@ -58,15 +58,6 @@ type Require<T, K extends keyof T> = Omit<T, K> & Required<Pick<T, K>>
 export const submitterGroup = 'gcn.nasa.gov/circular-submitter'
 export const moderatorGroup = 'gcn.nasa.gov/circular-moderator'
 
-export type CircularsEventTypeSubscriptions = EmailSubscription & {
-  eventTypes: EventTypePreference[]
-}
-
-type EventTypePreference = {
-  uuid: string // Id linking to the EmailSubscription's UUID
-  eventType: string
-  ignore: boolean
-}
 const fromName = 'GCN Circulars'
 
 const getDynamoDBAutoIncrement = memoizee(
@@ -828,33 +819,6 @@ export async function sendEventTypedEmails(circular: Circular) {
   if (!circular.eventType) throw new Response(null, { status: 500 })
   const to = await getEmailsForEventTypes(circular.eventType)
   await sendBulkCircularsTo(circular, to)
-}
-
-export async function createEventTypeBasedCircularEmailSubscription(
-  item: CircularsEventTypeSubscriptions
-) {
-  const created = Date.now()
-  const uuid = crypto.randomUUID()
-
-  const db = await tables()
-  const main = db.circular_eventType_email.put({
-    sub: item.sub,
-    uuid,
-    name: item.name,
-    created,
-    eventNames: item.eventTypes,
-    recipient: item.recipient,
-  })
-  const subscriptionPromises = item.eventTypes.map((prefernce) =>
-    db.circular_eventType_email_subscriptions.put({
-      uuid,
-      eventType: prefernce.eventType,
-      recipient: item.recipient,
-      ignore: prefernce.ignore,
-    })
-  )
-
-  await Promise.all([main, ...subscriptionPromises])
 }
 
 /**
