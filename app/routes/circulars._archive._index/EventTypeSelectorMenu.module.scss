@@ -1,0 +1,85 @@
+/*!
+ * Copyright © 2023 United States Government as represented by the
+ * Administrator of the National Aeronautics and Space Administration.
+ * All Rights Reserved.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+.dropdown {
+  width: min(22rem, calc(100vw - 2rem));
+}
+
+.headerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.quickActions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.inlineButton {
+  width: auto;
+}
+
+.list {
+  max-height: 16rem;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}
+
+.row {
+  display: flex;
+  align-items: stretch;
+  border-radius: 0.25rem;
+
+  &:hover {
+    background-color: #f0f0f0;
+  }
+}
+
+.rowCheckbox {
+  flex: 1;
+  min-width: 0;
+  background-color: transparent;
+
+  :global(.usa-checkbox__label) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    width: 100%;
+    margin: 0;
+    padding: 0.5rem 0.5rem 0.5rem 2.5rem;
+
+    &::before {
+      left: 0.5rem;
+      top: 50%;
+      transform: translateY(-50%);
+      margin: 0;
+    }
+  }
+}
+
+.stateCell {
+  flex-shrink: 0;
+}
+
+.stateTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.footerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
