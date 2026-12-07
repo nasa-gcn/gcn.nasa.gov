@@ -14,7 +14,18 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 0.5rem;
+
+  :global(.usa-button) {
+    width: auto;
+  }
+}
+
+.headerTitle {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
 }
 
 .quickActions {
@@ -99,5 +110,16 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 0.5rem;
+
+  :global(.usa-button-group) {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    margin: 0;
+  }
+
+  :global(.usa-button) {
+    width: auto;
+  }
 }

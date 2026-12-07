@@ -255,7 +255,6 @@ export function EventTypeSelectorMenu({
   return (
     <div
       ref={ref}
-      className="position-relative display-inline-block"
       onKeyDown={(e) => {
         if (e.key === 'Escape' && showContent) {
           closeDropdown()
@@ -308,7 +307,7 @@ export function EventTypeSelectorMenu({
       >
         <CardHeader className="padding-bottom-0">
           <div className={styles.headerRow}>
-            <div className="display-flex flex-align-center">
+            <div className={styles.headerTitle}>
               <span className="text-bold">Filter by event type</span>
               <Link
                 to="/docs/circulars/archive"
