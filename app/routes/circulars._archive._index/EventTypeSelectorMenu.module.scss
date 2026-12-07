@@ -77,6 +77,23 @@
   gap: 0.25rem;
 }
 
+.slugLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 0 0.5rem;
+  border-left: 1px solid #dfe1e2;
+  color: #3d4551;
+  border-top-right-radius: 0.25rem;
+  border-bottom-right-radius: 0.25rem;
+
+  &:hover {
+    color: #0050d8;
+    background-color: #eff6fb;
+  }
+}
+
 .footerRow {
   display: flex;
   align-items: center;

@@ -84,15 +84,18 @@ function TriStateRow({
   eventType,
   state,
   onCycle,
+  onNavigate,
 }: {
   eventType: EventType
   state: EventTypeState
   onCycle: () => void
+  onNavigate: () => void
 }) {
   const inputRef = useRef<HTMLInputElement>(null)
   const slug = formatEventTypeSlug(eventType)
   const humanReadable =
     eventTypesHumanReadable[eventType]?.singular ?? eventType
+  const pluralName = eventTypesHumanReadable[eventType]?.plural ?? eventType
 
   useEffect(() => {
     if (inputRef.current) {
@@ -147,6 +150,15 @@ function TriStateRow({
           </>
         }
       />
+      <Link
+        to={`/circulars/types/${slug}`}
+        className={styles.slugLink}
+        title={`View ${pluralName} page`}
+        aria-label={`View ${pluralName} page`}
+        onClick={onNavigate}
+      >
+        <Icon.Launch role="presentation" />
+      </Link>
     </div>
   )
 }
@@ -367,6 +379,7 @@ export function EventTypeSelectorMenu({
                   eventType={eventType}
                   state={state}
                   onCycle={() => cycleEventType(eventType)}
+                  onNavigate={closeDropdown}
                 />
               )
             })}
