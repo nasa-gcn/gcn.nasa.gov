@@ -27,25 +27,14 @@ import {
   eventTypes,
   eventTypesHumanReadable,
   formatEventTypeSlug,
+  sortEventTypes,
 } from '~/routes/circulars/circulars.lib'
 
 import styles from './EventTypeSelectorMenu.module.css'
 
 type EventTypeState = 'neutral' | 'include' | 'exclude'
 
-const eventTypesOrder: Partial<Record<EventType, number>> = {
-  Misc: 1,
-  Retraction: 2,
-}
-
-const sortedEventTypes = [...eventTypes].sort((eventTypeA, eventTypeB) => {
-  const nameA = eventTypesHumanReadable[eventTypeA]?.singular ?? eventTypeA
-  const nameB = eventTypesHumanReadable[eventTypeB]?.singular ?? eventTypeB
-  return (
-    (eventTypesOrder[eventTypeA] ?? 0) - (eventTypesOrder[eventTypeB] ?? 0) ||
-    nameA.localeCompare(nameB)
-  )
-})
+const sortedEventTypes = sortEventTypes(eventTypes)
 
 function EventTypeSelectorButton({
   includeCount,
