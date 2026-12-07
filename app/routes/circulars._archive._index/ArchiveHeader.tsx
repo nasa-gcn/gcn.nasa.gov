@@ -201,7 +201,7 @@ export default function ArchiveHeader({
             >
               <Icon.List role="presentation" />
               Circulars
-            </Button>{' '}
+            </Button>
             <Button
               type="submit"
               form={formId}
