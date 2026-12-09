@@ -1,5 +1,7 @@
 import { Link } from '@remix-run/react'
 
+import { WithFeature } from '~/root'
+
 # GCN Circulars
 
 GCN Circulars are rapid astronomical bulletins submitted by and distributed to community members worldwide.
@@ -18,6 +20,10 @@ Circulars allow the GRB community to post messages (by email, or by submitting a
 - [Corrections](circulars/corrections) for how to make minor corrections to archived GCN Circulars
 - [Archive](circulars/archive) for how to search for and browse GCN Circulars
 
+<WithFeature EVENTTYPE>
+  - [Event Types](circulars/event-types) for how to filter GCN Circulars by
+  astrophysical category
+</WithFeature>
 <Link to="/circulars" className="usa-button">
   Go to GCN Circulars Archive
 </Link>

@@ -10,6 +10,8 @@ import {
   ProcessListItem,
 } from '@trussworks/react-uswds'
 
+import { WithFeature } from '~/root'
+
 # Subscribing to Circulars
 
 Most users prefer to receive GCN Circulars by email. Automated systems may benefit from utilization of the Circulars Kafka stream.
@@ -42,6 +44,14 @@ Most users prefer to receive GCN Circulars by email. Automated systems may benef
   </ProcessListItem>
 </ProcessList>
 
+<WithFeature EVENTTYPE>
+
+### Subscribe to Specific Event Types
+
+If you only want to receive Circulars for a specific type of event rather than all Circulars, first turn the main "Circulars" "On/Off" toggle "Off" (including if your subscription was migrated from GCN Classic) to avoid receiving duplicate emails. Then add a rule under "Circulars by Event Type" on the [Email Notifications](/user/email) page and select the checkboxes for the event types you want to receive. See [Event Types: Email Notifications](/docs/circulars/event-types#email-notifications) for step-by-step instructions.
+
+</WithFeature>
+
 ## Stream Circulars over Kafka
 
 If you have an existing Kafka listener generated from the [Start Streaming GCN Notices interface](/quickstart), simply add the Kafka topic `gcn.circulars`.
@@ -49,3 +59,9 @@ If you have an existing Kafka listener generated from the [Start Streaming GCN N
 Alternatively, visit the [Start Streaming GCN Notices interface](/quickstart), select JSON, and the Circulars topic.
 
 Note that upon [corrections](corrections), all revised Circular versions will be distributed over the Kafka stream.
+
+<WithFeature EVENTTYPE>
+
+To stream Circulars matching specific event types, subscribe to one or more event type sub-topics. See [Event Types: Kafka Sub-topics](/docs/circulars/event-types#kafka-sub-topics) and the [Supported Event Types table](/docs/circulars/event-types#supported-event-types) for available topic names.
+
+</WithFeature>
