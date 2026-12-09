@@ -399,7 +399,7 @@ export function getEventTypeFromSlug(slugParam: string): EventType | undefined {
   return eventTypeSlugs[slugParam]
 }
 
-const eventTypeMatchers: Record<EventType, RegExp[]> = {
+export const eventTypeMatchers: Record<EventType, RegExp[]> = {
   Retraction: [
     /\bRetractions?\b/i,
     /\bnot\s+a\s+(?:GRB|GW|FRB|SN|SGR|neutrino)\b/i,

@@ -9,6 +9,7 @@ import { Link, NavLink, Outlet } from '@remix-run/react'
 import { GridContainer } from '@trussworks/react-uswds'
 
 import { SideNav, SideNavSub } from '~/components/SideNav'
+import { useFeature } from '~/root'
 import type { BreadcrumbHandle } from '~/root/Title'
 
 export const handle: BreadcrumbHandle = {
@@ -64,6 +65,13 @@ export default function () {
                     <NavLink key="archive" to="circulars/archive">
                       Archive
                     </NavLink>,
+                    ...(useFeature('EVENTTYPE')
+                      ? [
+                          <NavLink key="event-types" to="circulars/event-types">
+                            Event Types
+                          </NavLink>,
+                        ]
+                      : []),
                     <NavLink key="corrections" to="circulars/corrections">
                       Corrections
                     </NavLink>,
