@@ -8,6 +8,7 @@
 import type { ActionFunctionArgs, LoaderFunctionArgs } from '@remix-run/node'
 import { Link, useFetcher, useLoaderData } from '@remix-run/react'
 import { Button, ButtonGroup, Grid, Icon } from '@trussworks/react-uswds'
+import classNames from 'classnames'
 
 import {
   createAnnouncementSubscription,
@@ -17,6 +18,8 @@ import {
 import {
   createCircularEmailNotification,
   deleteCircularEmailNotification,
+  deleteEventTypeCircularEmailNotification,
+  getEventTypeCircularEmailNotifications,
   getUsersCircularSubmissionStatus,
 } from '../user.email/email_circulars.server'
 import {
@@ -24,13 +27,17 @@ import {
   getEmailNotifications,
   sendTestEmail,
 } from '../user.email/email_notices.server'
-import EmailNotificationCard from './EmailNotificationCard'
+import {
+  CircularEmailNotificationCard,
+  EmailNotificationCard,
+} from './EmailNotificationCards'
 import HeadingWithAddButton from '~/components/HeadingWithAddButton'
 import { verifyRecaptcha } from '~/components/ReCAPTCHA'
 import SegmentedCards from '~/components/SegmentedCards'
 import Spinner from '~/components/Spinner'
+import { feature } from '~/lib/env.server'
 import { getFormDataString } from '~/lib/utils'
-import { useEmail, useHostname } from '~/root'
+import { useEmail, useFeature, useHostname } from '~/root'
 import type { SEOHandle } from '~/root/seo'
 import { getUser } from '~/routes/_auth/user.server'
 
@@ -42,7 +49,7 @@ export async function action({ request }: ActionFunctionArgs) {
   const data = await request.formData()
   const uuid = getFormDataString(data, 'uuid')
   const intent = getFormDataString(data, 'intent')
-
+  const eventTypesEnabled = feature('EVENTTYPE')
   switch (intent) {
     case 'delete':
       if (uuid) {
@@ -69,6 +76,11 @@ export async function action({ request }: ActionFunctionArgs) {
     case 'unsubscribe_circulars':
       await deleteCircularEmailNotification(user.sub, user.email)
       break
+    case 'unsubscribe_EventType_Circulars':
+      if (!eventTypesEnabled) throw new Response(null, { status: 404 })
+      if (!uuid) throw new Response(null, { status: 400 })
+      await deleteEventTypeCircularEmailNotification(user.sub, uuid.toString())
+      break
   }
   return null
 }
@@ -82,10 +94,13 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const userIsSubscribedToAnnouncements = await getAnnouncementSubscription(
     user.sub
   )
+  const eventSpecificSubscriptions =
+    await getEventTypeCircularEmailNotifications(user.sub)
   return {
     data,
     userIsSubscribedToCircularEmails,
     userIsSubscribedToAnnouncements,
+    eventSpecificSubscriptions,
   }
 }
 
@@ -158,7 +173,10 @@ export default function () {
     data,
     userIsSubscribedToCircularEmails,
     userIsSubscribedToAnnouncements,
+    eventSpecificSubscriptions,
   } = useLoaderData<typeof loader>()
+
+  const eventTypeEmails = useFeature('EVENTTYPE')
 
   return (
     <>
@@ -198,12 +216,47 @@ export default function () {
           ? 'You are currently subscribed to receive GCN Circulars via Email.'
           : 'You are not currently subscribed to receive GCN Circulars via Email.'}
       </p>
-
       <p className="usa-paragraph">
         <strong>Announcements and Circulars</strong> are sent from GCN Circulars{' '}
         {`<no-reply@${hostname}>`} and are delivered to the email associated
         with your account ({email}).
       </p>
+      {eventTypeEmails && (
+        <>
+          <Grid row>
+            <Grid tablet={{ col: 'fill' }}>
+              <h3>Circulars By Event Type</h3>
+            </Grid>
+            <Grid tablet={{ col: 'auto' }}>
+              <>
+                <Link
+                  className={classNames('usa-button', 'tablet:margin-right-2', {
+                    'tablet:margin-top-105': true,
+                  })}
+                  to="circulars/edit"
+                >
+                  <Icon.Add role="presentation" className="margin-y-neg-2px" />
+                  Add
+                </Link>
+              </>
+            </Grid>
+          </Grid>
+          <p>
+            You may subscribe to Circulars emails filtered by Event Type. These
+            rules can be set to include or exclude specific Event Types.
+          </p>
+          {eventSpecificSubscriptions.length > 0 && (
+            <SegmentedCards>
+              {eventSpecificSubscriptions.map((subscription) => (
+                <CircularEmailNotificationCard
+                  key={subscription.uuid}
+                  {...subscription}
+                />
+              ))}
+            </SegmentedCards>
+          )}
+        </>
+      )}
       <HeadingWithAddButton headingLevel={2}>Notices</HeadingWithAddButton>
       <p className="usa-paragraph">
         You can create as many <strong>Notice</strong> subscription alerts as
