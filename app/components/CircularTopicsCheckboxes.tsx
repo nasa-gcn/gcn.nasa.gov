@@ -13,6 +13,7 @@ import { useFeature } from '~/root'
 import {
   eventTypes,
   eventTypesHumanReadable,
+  sortEventTypes,
 } from '~/routes/circulars/circulars.lib'
 
 const formatTopic = (eventType: string) =>
@@ -71,7 +72,7 @@ export function CircularTopicsCheckboxes({
               name: '',
               link: '/docs/circulars/event-types',
               disabled: allCirculars,
-              nodes: eventTypes.map((eventType) => {
+              nodes: sortEventTypes(eventTypes).map((eventType) => {
                 const topic = formatTopic(eventType)
                 return {
                   id: topic,
