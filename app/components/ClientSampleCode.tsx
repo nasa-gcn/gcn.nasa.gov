@@ -16,6 +16,7 @@ export function ClientSampleCode({
   clientId = 'fill me in',
   clientSecret = 'fill me in',
   listTopics = true,
+  deduplicate = false,
   topics = [
     'gcn.classic.text.FERMI_GBM_FIN_POS',
     'gcn.classic.text.LVC_INITIAL',
@@ -26,6 +27,7 @@ export function ClientSampleCode({
   clientId?: string
   clientSecret?: string
   listTopics?: boolean
+  deduplicate?: boolean
   topics?: string[]
   language: 'py' | 'mjs' | 'cjs' | 'c' | 'cs' | 'java' | 'pyspark' | 'rs'
 }) {
@@ -71,7 +73,7 @@ export function ClientSampleCode({
             language={language}
             filename={`example.${language}`}
             code={dedent(`
-            from gcn_kafka import Consumer
+            from gcn_kafka import Consumer${deduplicate ? '\n            import json' : ''}
 
             # Connect as a consumer${
               clientName ? ` (client "${clientName}")` : ''
@@ -94,15 +96,27 @@ export function ClientSampleCode({
             }
             # Subscribe to topics and receive alerts
             consumer.subscribe([${topics.map((topic) => `'${topic}'`).join(`,
-                                `)}])
+                                `)}])${deduplicate ? '\n            seen_circulars = set()' : ''}
             while True:
                 for message in consumer.consume(timeout=1):
                     if message.error():
                         print(message.error())
                         continue
+                    ${
+                      deduplicate
+                        ? `value = message.value()
+                    if message.topic().startswith('gcn.circulars') and value:
+                        circular = json.loads(value)
+                        key = (circular.get('circularId'), circular.get('version') or 1)
+                        if key in seen_circulars:
+                            continue
+                        seen_circulars.add(key)
                     # Print the topic and message ID
+                    print(f'topic={message.topic()}, offset={message.offset()}')`
+                        : `# Print the topic and message ID
                     print(f'topic={message.topic()}, offset={message.offset()}')
-                    value = message.value()
+                    value = message.value()`
+                    }
                     print(value)
 
             `)}
@@ -183,9 +197,19 @@ export function ClientSampleCode({
               }
             }
 
-            await consumer.run({
+            ${deduplicate ? 'const seenCirculars = new Set()\n            ' : ''}await consumer.run({
               eachMessage: async (payload) => {
-                const value = payload.message.value
+                const value = payload.message.value${
+                  deduplicate
+                    ? `
+                if (payload.topic.startsWith('gcn.circulars') && value) {
+                  const { circularId, version } = JSON.parse(value.toString())
+                  const key = \`\${circularId}:\${version ?? 1}\`
+                  if (seenCirculars.has(key)) return
+                  seenCirculars.add(key)
+                }`
+                    : ''
+                }
                 console.log(\`topic=\${payload.topic}, offset=\${payload.message.offset}\`)
                 console.log(value?.toString())
               },
@@ -270,9 +294,19 @@ export function ClientSampleCode({
                 }
               }
 
-              await consumer.run({
+              ${deduplicate ? 'const seenCirculars = new Set()\n              ' : ''}await consumer.run({
                 eachMessage: async (payload) => {
-                  const value = payload.message.value
+                  const value = payload.message.value${
+                    deduplicate
+                      ? `
+                  if (payload.topic.startsWith('gcn.circulars') && value) {
+                    const { circularId, version } = JSON.parse(value.toString())
+                    const key = \`\${circularId}:\${version ?? 1}\`
+                    if (seenCirculars.has(key)) return
+                    seenCirculars.add(key)
+                  }`
+                      : ''
+                  }
                   console.log(\`topic=\${payload.topic}, offset=\${payload.message.offset}\`)
                   console.log(value?.toString())
                 },
@@ -312,7 +346,7 @@ export function ClientSampleCode({
               #include <openssl/evp.h>
               #include <openssl/rand.h>
               #include <librdkafka/rdkafka.h>
-              #include <stdio.h>
+              #include <stdio.h>${deduplicate ? '\n              #include <string.h>' : ''}
 
 
               int main(int argc, char **argv)
@@ -407,7 +441,13 @@ export function ClientSampleCode({
                   return 1;
                 }
 
-                // Consume messages
+                // Consume messages${
+                  deduplicate
+                    ? `
+                unsigned char seen[1024][EVP_MAX_MD_SIZE];
+                size_t seen_idx = 0, seen_count = 0;`
+                    : ''
+                }
                 while (1)
                 {
                   rd_kafka_message_t *message = rd_kafka_consumer_poll(rk, -1);
@@ -426,7 +466,30 @@ export function ClientSampleCode({
                     rd_kafka_consumer_close(rk);
                     rd_kafka_destroy(rk);
                     return 1;
-                  } else {
+                  } else {${
+                    deduplicate
+                      ? `
+                    if (strncmp(rd_kafka_topic_name(message->rkt), "gcn.circulars", 13) == 0) {
+                      unsigned char digest[EVP_MAX_MD_SIZE];
+                      unsigned int digest_len = 0;
+                      EVP_Digest(message->payload, message->len, digest, &digest_len, EVP_sha256(), NULL);
+                      int duplicate = 0;
+                      for (size_t i = 0; i < seen_count; i++) {
+                        if (memcmp(seen[i], digest, digest_len) == 0) {
+                          duplicate = 1;
+                          break;
+                        }
+                      }
+                      if (duplicate) {
+                        rd_kafka_message_destroy(message);
+                        continue;
+                      }
+                      memcpy(seen[seen_idx], digest, digest_len);
+                      seen_idx = (seen_idx + 1) % 1024;
+                      if (seen_count < 1024) seen_count++;
+                    }`
+                      : ''
+                  }
                     // We received a message; print its topic and offset.
                     printf(
                       "topic=%s, offset=%" PRId64 "\n",
@@ -476,7 +539,7 @@ export function ClientSampleCode({
             language="cs"
             filename={`example.${language}`}
             code={dedent(String.raw`
-            using Confluent.Kafka;
+            using Confluent.Kafka;${deduplicate ? '\n            using System.Text.Json;' : ''}
 
 
             var config = new ConsumerConfig
@@ -510,12 +573,23 @@ export function ClientSampleCode({
               `
               : ''
           }
-              // Consume messages
+              // Consume messages${deduplicate ? '\n              var seenCirculars = new HashSet<string>();' : ''}
               while (true)
               {
                 try
                 {
-                  var consumeResult = consumer.Consume();
+                  var consumeResult = consumer.Consume();${
+                    deduplicate
+                      ? `
+                  if (consumeResult.Topic.StartsWith("gcn.circulars"))
+                  {
+                    using var doc = JsonDocument.Parse(consumeResult.Message.Value);
+                    var id = doc.RootElement.GetProperty("circularId").GetInt64();
+                    var version = doc.RootElement.TryGetProperty("version", out var v) && v.ValueKind == JsonValueKind.Number ? v.GetInt32() : 1;
+                    if (!seenCirculars.Add($"{id}:{version}")) continue;
+                  }`
+                      : ''
+                  }
                   Console.WriteLine(string.Format("topic={0}, offset={1}",consumeResult.Topic, consumeResult.Offset));
                   Console.WriteLine(consumeResult.Message.Value);
                 }
@@ -610,6 +684,12 @@ export function ClientSampleCode({
               domain ?? 'gcn.nasa.gov'
             }:9092 --consumer.config example.properties --topic ${topics[0]}`}
           />
+          {deduplicate && (
+            <p className="usa-paragraph">
+              Note: <code>kafka-console-consumer.sh</code> consumes a single
+              topic at a time, so cross-topic deduplication does not apply.
+            </p>
+          )}
         </>
       )
     case 'pyspark':
@@ -651,7 +731,11 @@ export function ClientSampleCode({
             language="py"
             filename="example.py"
             code={dedent(`
-            from pyspark.sql import SparkSession
+            from pyspark.sql import SparkSession${
+              deduplicate
+                ? '\n            from pyspark.sql.functions import coalesce, col, concat_ws, get_json_object, lit, when'
+                : ''
+            }
 
             spark = SparkSession.builder.config(
                 "spark.jars.packages", "org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.5"
@@ -684,7 +768,25 @@ export function ClientSampleCode({
                 "https://auth.${domain ?? 'gcn.nasa.gov'}/oauth2/token",
             ).option(
                 "subscribe", "${topics.join(',')}"
-            ).load()
+            ).load()${
+              deduplicate
+                ? `
+            kafka = kafka.withColumn(
+                "dedup_key",
+                when(
+                    col("topic").startswith("gcn.circulars"),
+                    concat_ws(
+                        ":",
+                        get_json_object(col("value").cast("string"), "$.circularId"),
+                        coalesce(
+                            get_json_object(col("value").cast("string"), "$.version"),
+                            lit("1"),
+                        ),
+                    ),
+                ).otherwise(concat_ws(":", col("topic"), col("partition"), col("offset"))),
+            ).dropDuplicates(["dedup_key"]).drop("dedup_key")`
+                : ''
+            }
 
             query = kafka.writeStream.format("console").start()
             query.awaitTermination()
@@ -732,7 +834,11 @@ export function ClientSampleCode({
               use rdkafka::{
                   ClientConfig, Message,
                   consumer::{Consumer, StreamConsumer},
-              };${listTopics ? '\nuse std::time::Duration;' : ''}
+              };${listTopics ? '\nuse std::time::Duration;' : ''}${
+                deduplicate
+                  ? '\nuse std::collections::{HashSet, hash_map::DefaultHasher};\nuse std::hash::{Hash, Hasher};'
+                  : ''
+              }
 
               #[tokio::main]
               pub async fn main() {
@@ -769,14 +875,28 @@ export function ClientSampleCode({
                         `
                       : ''
                   }
-                  loop {
+                  ${deduplicate ? 'let mut seen = HashSet::new();\n' : ''}loop {
                       match consumer.recv().await {
                           Err(err) => println!("Receive message failed: {}", err),
                           Ok(msg) => {
                               if let Some(result) = msg.payload_view::<str>() {
                                   match result {
-                                      Err(err) => println!("Decode message failed: {}", err),
-                                      Ok(value) => println!("{}", value),
+                                      Err(err) => println!("Decode message failed: {}", err),${
+                                        deduplicate
+                                          ? `
+                        Ok(value) => {
+                            if msg.topic().starts_with("gcn.circulars") {
+                                let mut hasher = DefaultHasher::new();
+                                value.hash(&mut hasher);
+                                if !seen.insert(hasher.finish()) {
+                                    continue;
+                                }
+                            }
+                            println!("{}", value);
+                        }`
+                                          : `
+                                      Ok(value) => println!("{}", value),`
+                                      }
                                   }
                               }
                           }
