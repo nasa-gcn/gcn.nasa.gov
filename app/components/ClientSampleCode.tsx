@@ -105,6 +105,7 @@ export function ClientSampleCode({
                     ${
                       deduplicate
                         ? `value = message.value()
+                    # Deduplicate Circulars
                     if message.topic().startswith('gcn.circulars') and value:
                         circular = json.loads(value)
                         key = (circular.get('circularId'), circular.get('version') or 1)
@@ -202,6 +203,7 @@ export function ClientSampleCode({
                 const value = payload.message.value${
                   deduplicate
                     ? `
+                // Deduplicate Circulars
                 if (payload.topic.startsWith('gcn.circulars') && value) {
                   const { circularId, version } = JSON.parse(value.toString())
                   const key = \`\${circularId}:\${version ?? 1}\`
@@ -299,6 +301,7 @@ export function ClientSampleCode({
                   const value = payload.message.value${
                     deduplicate
                       ? `
+                  // Deduplicate Circulars
                   if (payload.topic.startsWith('gcn.circulars') && value) {
                     const { circularId, version } = JSON.parse(value.toString())
                     const key = \`\${circularId}:\${version ?? 1}\`
@@ -469,6 +472,7 @@ export function ClientSampleCode({
                   } else {${
                     deduplicate
                       ? `
+                    // Deduplicate Circulars
                     if (strncmp(rd_kafka_topic_name(message->rkt), "gcn.circulars", 13) == 0) {
                       unsigned char digest[EVP_MAX_MD_SIZE];
                       unsigned int digest_len = 0;
@@ -581,6 +585,7 @@ export function ClientSampleCode({
                   var consumeResult = consumer.Consume();${
                     deduplicate
                       ? `
+                  // Deduplicate Circulars
                   if (consumeResult.Topic.StartsWith("gcn.circulars"))
                   {
                     using var doc = JsonDocument.Parse(consumeResult.Message.Value);
@@ -771,6 +776,7 @@ export function ClientSampleCode({
             ).load()${
               deduplicate
                 ? `
+            # Deduplicate Circulars
             kafka = kafka.withColumn(
                 "dedup_key",
                 when(
@@ -885,6 +891,7 @@ export function ClientSampleCode({
                                         deduplicate
                                           ? `
                         Ok(value) => {
+                            // Deduplicate Circulars
                             if msg.topic().starts_with("gcn.circulars") {
                                 let mut hasher = DefaultHasher::new();
                                 value.hash(&mut hasher);

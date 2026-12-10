@@ -93,11 +93,11 @@ export function CircularTopicsCheckboxes({
         childOnCheckHandler={handleCheck}
       />
       <div className="text-bold text-ink">
-        {selectedCount === circularNodes.length
-          ? 'All Circulars selected'
-          : showEventTypes
-            ? `${selectedCount} circular ${selectedCount === 1 ? 'sub-topic' : 'sub-topics'} selected`
-            : 'No Circulars selected'}
+        {selectedCount === 0
+          ? 'No Circulars selected'
+          : selectedCount === circularNodes.length
+            ? 'All Circulars selected'
+            : `${selectedCount} circular ${selectedCount === 1 ? 'sub-topic' : 'sub-topics'} selected`}
       </div>
     </>
   )

@@ -73,7 +73,9 @@ function NestedCheckboxNode({
       role="treeitem"
       aria-expanded={expanded}
       aria-selected={false}
-      onClick={() => setExpanded(!expanded)}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) setExpanded(!expanded)
+      }}
       className={styles.node}
     >
       <Checkbox
