@@ -105,4 +105,126 @@ describe('ClientSampleCode', () => {
       'print(consumer.list_topics().topics)'
     )
   })
+
+  it('omits deduplication code by default', () => {
+    const { container } = render(
+      <ClientSampleCode
+        topics={topics}
+        clientId={clientId}
+        clientSecret={clientSecret}
+        listTopics={false}
+        language="py"
+      />
+    )
+
+    expect(container.textContent).not.toContain('circularId')
+    expect(container.textContent).not.toContain('seen_circulars')
+  })
+
+  it.each([
+    ['py', 'circularId'],
+    ['mjs', 'circularId'],
+    ['cjs', 'circularId'],
+    ['c', 'strncmp(rd_kafka_topic_name'],
+    ['cs', 'GetProperty("circularId")'],
+    ['pyspark', '$.circularId'],
+    ['rs', 'msg.topic().starts_with("gcn.circulars")'],
+  ] as const)(
+    'renders deduplication code for %s when enabled',
+    (language, expectedSnippet) => {
+      const { container } = render(
+        <ClientSampleCode
+          topics={topics}
+          clientId={clientId}
+          clientSecret={clientSecret}
+          listTopics={false}
+          deduplicate
+          language={language}
+        />
+      )
+
+      expect(container.textContent).toContain(expectedSnippet)
+    }
+  )
+
+  it('renders single-topic note for Java when deduplicate is enabled', () => {
+    const { container } = render(
+      <ClientSampleCode
+        topics={topics}
+        clientId={clientId}
+        clientSecret={clientSecret}
+        listTopics={false}
+        deduplicate
+        language="java"
+      />
+    )
+
+    expect(container.textContent).toContain(
+      'cross-topic deduplication does not apply'
+    )
+  })
+
+  it('deduplicates Python messages before printing topic header and normalizes version', () => {
+    const { container } = render(
+      <ClientSampleCode
+        topics={topics}
+        clientId={clientId}
+        clientSecret={clientSecret}
+        listTopics={false}
+        deduplicate
+        language="py"
+      />
+    )
+
+    const text = container.textContent ?? ''
+    expect(text).toContain("circular.get('version') or 1")
+    expect(text.indexOf('seen_circulars.add(key)')).toBeGreaterThan(-1)
+    expect(text.indexOf('seen_circulars.add(key)')).toBeLessThan(
+      text.indexOf("print(f'topic=")
+    )
+  })
+
+  it('formats Rust deduplication loop without extra indentation', () => {
+    const { container } = render(
+      <ClientSampleCode
+        topics={topics}
+        clientId={clientId}
+        clientSecret={clientSecret}
+        listTopics={false}
+        deduplicate
+        language="rs"
+      />
+    )
+
+    expect(container.textContent).toContain(
+      '    let mut seen = HashSet::new();\n    loop {'
+    )
+  })
+
+  it('guards null version in C# and PySpark deduplication', () => {
+    const cs = render(
+      <ClientSampleCode
+        topics={topics}
+        clientId={clientId}
+        clientSecret={clientSecret}
+        listTopics={false}
+        deduplicate
+        language="cs"
+      />
+    )
+    expect(cs.container.textContent).toContain('JsonValueKind.Number')
+
+    const pyspark = render(
+      <ClientSampleCode
+        topics={topics}
+        clientId={clientId}
+        clientSecret={clientSecret}
+        listTopics={false}
+        deduplicate
+        language="pyspark"
+      />
+    )
+    expect(pyspark.container.textContent).toContain('coalesce(')
+    expect(pyspark.container.textContent).toContain('lit("1")')
+  })
 })
