@@ -20,7 +20,7 @@ The GCN web site is an open source project built in [Remix](https://remix.run), 
 
 ## Kafka Client Configuration
 
-To begin receiving GCN Notices and Circulars via Kafka, users have two options for setting up their listeners. The [Kafka Client Setup](/docs/client) section describes how to connect to Kafka using [Python](/docs/client#python) or [JavaScript](/docs/client#nodejs). Once the listener is set up, users can specify which Kafka topics they wish to follow for GCN Notices or Circulars.
+To begin receiving GCN notices via Kafka, users have two options for setting up their listeners. The [Kafka Client Setup](/docs/client) section describes how to connect to Kafka using [Python](/docs/client#python) or [JavaScript](/docs/client#nodejs). Once the listener is set up, users can specify which Kafka topics they wish to follow for different GCN notice types.
 
 ## History
 

@@ -63,6 +63,7 @@ const NoticeTypeLinks: { [key: string]: string | undefined } = {
 
 export const JsonNoticeTypes: { [key: string]: string[] } = {
   BOOM: ['gcn.notices.boom.alert'],
+  Circulars: ['gcn.circulars'],
   CHIME: ['gcn.notices.chime.frb'],
   'DSA-110': ['gcn.notices.dsa110.frb'],
   'Einstein Probe': ['gcn.notices.einstein_probe.wxt.alert'],
@@ -80,6 +81,7 @@ export const JsonNoticeTypes: { [key: string]: string[] } = {
 
 const JsonNoticeTypeLinks: { [key: string]: string | undefined } = {
   BOOM: '/missions/boom',
+  Circulars: '/circulars',
   CHIME: '/missions/chime',
   'DSA-110': '/missions/dsa110',
   'Einstein Probe': '/missions/einstein-probe',
@@ -156,7 +158,7 @@ export function NoticeTypeCheckboxes({
     setAlertEstimate(estimate)
 
     if (validationFunction) {
-      validationFunction(userSelected.size)
+      validationFunction(selectedCounter)
     }
   }
 

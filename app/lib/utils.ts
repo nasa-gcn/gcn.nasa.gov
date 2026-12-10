@@ -12,9 +12,7 @@ export function formatAndNoticeTypeToTopic(
   noticeFormat: string,
   noticeType: string
 ) {
-  return noticeFormat == 'json' ||
-    noticeType.startsWith('gcn.notices') ||
-    noticeType.startsWith('gcn.circulars')
+  return noticeFormat == 'json' || noticeType.startsWith('gcn.notices')
     ? noticeType
     : `gcn.classic.${noticeFormat}.${noticeType}`
 }

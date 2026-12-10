@@ -12,13 +12,13 @@ import { NavStepIndicator } from '~/components/NavStepIndicator'
 import type { BreadcrumbHandle } from '~/root/Title'
 
 export const handle: BreadcrumbHandle = {
-  breadcrumb: 'Start Streaming GCN Notices and Circulars',
+  breadcrumb: 'Start Streaming GCN Notices',
 }
 
 export default function () {
   return (
     <GridContainer className="usa-section">
-      <h1>Start Streaming GCN Notices and Circulars</h1>
+      <h1>Start Streaming GCN Notices</h1>
       <NavStepIndicator
         counters="small"
         headingLevel="h4"
