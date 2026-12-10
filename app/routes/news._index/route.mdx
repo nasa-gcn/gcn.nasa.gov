@@ -34,6 +34,45 @@ import { Anchor } from '~/components/Anchor'
     }
 >
     <CollectionHeading headingLevel="h3">
+      <Anchor>Filter and Subscribe to Circulars by Event Type</Anchor>
+    </CollectionHeading>
+    <CollectionDescription>
+      The GCN Team is pleased to announce the release of the Circulars event type feature. All historic circulars in the [Circulars Archive](/circulars) and circulars submitted going forward will automatically be tagged with astronomical event types, like GRBs; gravitational waves; and X-ray transients, that are identified in their subject.
+
+      - [Filter the Circulars Archive by Event Type](/news#filter-the-circulars-archive-by-event-type)
+      - [Subscribe to Event Types over Email](/news#subscribe-to-event-types-over-email)
+      - [Stream Event Type Kafka Sub-topics](/news#stream-event-type-kafka-sub-topics)
+
+      #### Filter the Circulars Archive by Event Type
+
+      In the [Circulars Archive](/circulars), select the “Filter by event type” dropdown menu. From there, select event types to either include or exclude by checking the box next to the type. Additional information on event type filtering in the archive can be found in the [Filtering Search Results](/docs/circulars/event-types#filtering-search-results) documentation.
+
+      Visit dedicated event type pages in the archive that show a filtered version of the archive with only Circulars tagged with the associated event type. These can be found either by clicking on the links in the “Filter by event type” dropdown in the main archive or by clicking on associated event types in a Circular header. These pages can be bookmarked and navigated directly for those interested in specific event types. See the [Event Type Pages](/docs/circulars/event-types#dedicated-event-type-pages) documentation for additional details.
+
+      #### Subscribe to Event Types over Email
+
+      Users can now create tailored subscriptions to receive Circulars that are tagged with selected event types. See [Email Notifications setup instructions](/docs/circulars/event-types#email-notifications) for a step-by-step guide.
+
+      Existing subscriptions to the full archive will be unaffected, but note that you will receive multiple emails if you retain your general subscription and create additional event-specific subscriptions, but individual event type subscriptions to specific emails will be deduplicated, even if you are subscribed to multiple event types that a circular is tagged as.
+
+      #### Stream Event Type Kafka Sub-topics
+
+      In addition to email subscriptions, users can subscribe to individual Kafka sub-topics based on tagged event type. See the [documentation](/docs/circulars/event-types#kafka-sub-topics) for the list of currently available Kafka sub-topics.
+
+      Unlike email subscriptions, Kafka sub-topics will not be automatically deduplicated; you can deduplicate messages using `circularId`.
+
+      While we are excited to share the feature in its current form, we welcome feedback so we can ensure event types are a useful feature for the ever-growing GCN community. See the [Event Types documentation](/docs/circulars/event-types) for an up-to-date overview of the feature.
+    </CollectionDescription>
+
+</CollectionItem>
+
+<CollectionItem
+    className="maxw-none grid-container"
+    variantComponent={
+      <CollectionCalendarDate datetime='December 9, 2026' />
+    }
+>
+    <CollectionHeading headingLevel="h3">
       <Anchor>SNEWS2 Notices, IceCube Update, Kafka Rate Limiting, Schema v7.3.0</Anchor>
     </CollectionHeading>
     <CollectionDescription>
