@@ -37,21 +37,23 @@ function NestedCheckboxNode({
   childOnCheckHandler = () => null,
   ...topLevelNodeProps
 }: NestedCheckboxProps) {
-  const [expanded, setExpanded] = useState(false)
   const topLevelRef = useRef<HTMLInputElement>(null)
   const childRefs = useRef<(HTMLInputElement | null)[]>(
     new Array(nodes.length).fill(null)
   )
-  const [topLevelValue, setTopLevelValue] = useState(false)
   const [childValues, setChildValues] = useState(
-    nodes.map((node) => node.defaultChecked || false)
+    nodes.map((node) =>
+      Boolean(topLevelNodeProps.defaultChecked || node.defaultChecked)
+    )
   )
+  const [expanded, setExpanded] = useState(!allSame(childValues))
+  const allSelected = allTrue(childValues)
 
   const external = link && isExternalLink(link)
 
   function updateParent() {
     if (topLevelRef.current) {
-      topLevelRef.current.checked = allTrue(childValues)
+      topLevelRef.current.checked = allSelected
       topLevelRef.current.indeterminate = !allSame(childValues)
     }
   }
@@ -97,9 +99,8 @@ function NestedCheckboxNode({
         }
         inputRef={topLevelRef}
         onClick={() => {
-          const checked = !topLevelValue
-          setTopLevelValue(checked)
-          setChildValues(childValues.fill(checked))
+          const checked = !allSelected
+          setChildValues(new Array(nodes.length).fill(checked))
           if (topLevelRef.current) {
             topLevelRef.current.indeterminate = false
           }
@@ -110,17 +111,26 @@ function NestedCheckboxNode({
           })
         }}
       />
-      <ul hidden={!expanded} className={styles.leaf}>
+      <ul
+        hidden={!expanded}
+        className={styles.leaf}
+        onClick={(e) => e.stopPropagation()}
+      >
         {nodes.map((node, index) => (
           <li role="treeitem" key={node.id} aria-selected={false}>
             <Checkbox
               {...node}
+              name={topLevelNodeProps.name && allSelected ? '' : node.name}
+              defaultChecked={Boolean(
+                topLevelNodeProps.defaultChecked || node.defaultChecked
+              )}
               inputRef={(instance) => {
                 childRefs.current[index] = instance
               }}
               onChange={(e) => {
-                childValues[index] = e.target.checked
-                setChildValues(childValues)
+                const next = [...childValues]
+                next[index] = e.target.checked
+                setChildValues(next)
                 updateParent()
               }}
             />
