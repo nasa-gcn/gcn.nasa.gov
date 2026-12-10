@@ -95,7 +95,9 @@ export function CircularTopicsCheckboxes({
       <div className="text-bold text-ink">
         {selectedCount === circularNodes.length
           ? 'All Circulars selected'
-          : `${selectedCount} circular ${selectedCount === 1 ? 'sub-topic' : 'sub-topics'} selected`}
+          : showEventTypes
+            ? `${selectedCount} circular ${selectedCount === 1 ? 'sub-topic' : 'sub-topics'} selected`
+            : 'No Circulars selected'}
       </div>
     </>
   )
