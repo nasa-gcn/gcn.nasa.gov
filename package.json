@@ -51,7 +51,7 @@
     "diff": "^9.0.0",
     "downshift": "^9.0.8",
     "email-validator": "^2.0.4",
-    "gcn-kafka": "^1.0.0",
+    "gcn-kafka": "^1.1.0",
     "github-slugger": "^2.0.0",
     "hast-util-find-and-replace": "^5.0.1",
     "hastscript": "^8.0.0",
@@ -163,10 +163,10 @@
   "overrides": {
     "@architect/deploy": "github:lpsinger/deploy#e4d55b670a95049109ae42eca5ad1a1f56534d56",
     "@aws-lite/client": "0.24.0",
-    "lambda-runtimes": "3.0.0"
+    "lambda-runtimes": "3.0.2"
   },
   "engines": {
-    "node": ">=22 <25"
+    "node": ">=24 <27"
   },
   "sideEffects": false,
   "prettier": {
@@ -292,9 +292,16 @@
     }
   },
   "allowScripts": {
-    "@confluentinc/kafka-javascript@1.10.0": true,
+    "@confluentinc/kafka-javascript@1.11.1": true,
+    "classic-level@3.0.0": true,
+    "cpu-features@0.0.10": true,
+    "es5-ext@0.10.63": true,
     "esbuild@0.17.6": true,
+    "esbuild@0.21.5": true,
     "esbuild@0.28.1": true,
-    "esbuild@0.21.5": true
+    "fsevents@2.3.2": true,
+    "fsevents@2.3.3": true,
+    "protobufjs@7.6.1": true,
+    "ssh2@1.17.0": true
   }
 }
