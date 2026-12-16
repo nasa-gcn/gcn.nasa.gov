@@ -255,7 +255,7 @@ reindex-opensearch
   src build/queues/reindex-opensearch
 
 @aws
-runtime nodejs24.x
+runtime nodejs26.x
 region us-east-1
 architecture arm64
 memory 256
