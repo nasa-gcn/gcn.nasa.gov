@@ -100,6 +100,17 @@ export default function ArchiveHeader({
   return (
     <>
       <EventTypeBreadcrumb eventType={eventType} />
+      {result?.intent === 'delete' && result?.newCircular && (
+        <Alert
+          type="success"
+          headingLevel="h1"
+          slim
+          heading="Circular Submitted"
+        >
+          Circular {result.newCircular.circularId} with subject “
+          {result.newCircular.subject}” has been permanently deleted.
+        </Alert>
+      )}
       {result?.intent === 'new' && result?.newCircular && (
         <Alert
           type="success"

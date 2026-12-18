@@ -26,6 +26,7 @@ import {
   moderatorGroup,
   put,
   putVersion,
+  remove,
   search,
 } from '../circulars/circulars.server'
 import ArchiveHeader from './ArchiveHeader'
@@ -108,6 +109,12 @@ export async function action({ request }: ActionFunctionArgs) {
   }
 
   switch (intent) {
+    case 'delete':
+      if (circularId === undefined)
+        throw new Response('circularId is required', { status: 400 })
+      await remove(parseFloat(circularId), request)
+      newCircular = { circularId: parseFloat(circularId), subject }
+      break
     case 'correction':
       if (circularId === undefined)
         throw new Response('circularId is required', { status: 400 })

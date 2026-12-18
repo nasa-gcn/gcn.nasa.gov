@@ -381,8 +381,9 @@ export async function remove(circularId: number, request: Request) {
       status: 403,
     })
 
-  const db = await tables()
-  await db.circulars.delete({ circularId })
+  const circularVersionsAutoIncrement =
+    await getDynamoDBVersionAutoIncrement(circularId)
+  await circularVersionsAutoIncrement.delete()
 }
 
 /**
