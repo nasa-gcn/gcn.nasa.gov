@@ -7,7 +7,13 @@
  */
 import type { LoaderFunctionArgs } from '@remix-run/node'
 import { Form, Link, useLoaderData } from '@remix-run/react'
-import { Button, ButtonGroup, FormGroup } from '@trussworks/react-uswds'
+import {
+  Button,
+  ButtonGroup,
+  Checkbox,
+  FormGroup,
+} from '@trussworks/react-uswds'
+import { useState } from 'react'
 
 import { getUser } from './_auth/user.server'
 import { getClientCredential } from './user.credentials/client_credentials.server'
@@ -51,55 +57,125 @@ export default function () {
   )
 
   const listTopics = false
+  const [deduplicate, setDeduplicate] = useState(false)
+  const hasMultipleCircularTopics =
+    topics.filter((topic) => topic.startsWith('gcn.circulars')).length > 1
 
   return (
     <>
+      {hasMultipleCircularTopics && (
+        <Checkbox
+          id="deduplicate"
+          name="deduplicate"
+          className="margin-bottom-2"
+          checked={deduplicate}
+          onChange={(e) => setDeduplicate(e.target.checked)}
+          label="Deduplicate Circulars"
+          labelDescription="Skip duplicate Circulars received across multiple event-type sub-topics."
+        />
+      )}
       <Tabs>
         <Tab label="Python">
           <ClientSampleCode
-            {...{ clientName, clientId, clientSecret, topics, listTopics }}
+            {...{
+              clientName,
+              clientId,
+              clientSecret,
+              topics,
+              listTopics,
+              deduplicate: hasMultipleCircularTopics && deduplicate,
+            }}
             language="py"
           />
         </Tab>
         <Tab label="Node.js (ESM)">
           <ClientSampleCode
-            {...{ clientName, clientId, clientSecret, topics, listTopics }}
+            {...{
+              clientName,
+              clientId,
+              clientSecret,
+              topics,
+              listTopics,
+              deduplicate: hasMultipleCircularTopics && deduplicate,
+            }}
             language="mjs"
           />
         </Tab>
         <Tab label="Node.js (CommonJS)">
           <ClientSampleCode
-            {...{ clientName, clientId, clientSecret, topics, listTopics }}
+            {...{
+              clientName,
+              clientId,
+              clientSecret,
+              topics,
+              listTopics,
+              deduplicate: hasMultipleCircularTopics && deduplicate,
+            }}
             language="cjs"
           />
         </Tab>
         <Tab label="C/C++">
           <ClientSampleCode
-            {...{ clientName, clientId, clientSecret, topics, listTopics }}
+            {...{
+              clientName,
+              clientId,
+              clientSecret,
+              topics,
+              listTopics,
+              deduplicate: hasMultipleCircularTopics && deduplicate,
+            }}
             language="c"
           />
         </Tab>
         <Tab label="C#">
           <ClientSampleCode
-            {...{ clientName, clientId, clientSecret, topics, listTopics }}
+            {...{
+              clientName,
+              clientId,
+              clientSecret,
+              topics,
+              listTopics,
+              deduplicate: hasMultipleCircularTopics && deduplicate,
+            }}
             language="cs"
           />
         </Tab>
         <Tab label="Java">
           <ClientSampleCode
-            {...{ clientName, clientId, clientSecret, topics, listTopics }}
+            {...{
+              clientName,
+              clientId,
+              clientSecret,
+              topics,
+              listTopics,
+              deduplicate: hasMultipleCircularTopics && deduplicate,
+            }}
             language="java"
           />
         </Tab>
         <Tab label="Rust">
           <ClientSampleCode
-            {...{ clientName, clientId, clientSecret, topics, listTopics }}
+            {...{
+              clientName,
+              clientId,
+              clientSecret,
+              topics,
+              listTopics,
+              deduplicate: hasMultipleCircularTopics && deduplicate,
+            }}
             language="rs"
           />
         </Tab>
         <Tab label="PySpark">
           <ClientSampleCode
-            {...{ clientName, clientId, clientSecret, topics, listTopics }}
+            {...{
+              clientName,
+              clientId,
+              clientSecret,
+              topics,
+              listTopics,
+              deduplicate: hasMultipleCircularTopics && deduplicate,
+            }}
             language="pyspark"
           />
         </Tab>

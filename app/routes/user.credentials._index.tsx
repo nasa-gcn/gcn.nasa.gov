@@ -52,7 +52,7 @@ export default function () {
         scripts to interact with GCN on your behalf. You can also create client
         credentials through the{' '}
         <Link className="usa-link" to="/quickstart">
-          Start Streaming GCN Notices
+          Start Streaming GCN Notices and Circulars
         </Link>{' '}
         quick start guide. For sample code demonstrating usage of client
         credentials, see the{' '}

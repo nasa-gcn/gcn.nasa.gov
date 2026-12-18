@@ -5,7 +5,11 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-import { joinListWithOxfordComma, truncateJsonMaxBytes } from '~/lib/utils'
+import {
+  formatAndNoticeTypeToTopic,
+  joinListWithOxfordComma,
+  truncateJsonMaxBytes,
+} from '~/lib/utils'
 import { stripTags } from '~/lib/utils.server'
 
 describe('stripTags', () => {
@@ -63,5 +67,28 @@ describe('truncateJsonMaxBytes', () => {
       text: '\\'.repeat(25),
       truncated: true,
     })
+  })
+})
+
+describe('formatAndNoticeTypeToTopic', () => {
+  test.each(['json', 'text', 'voevent', 'binary'])(
+    'preserves circular topics for %s format',
+    (format) => {
+      expect(formatAndNoticeTypeToTopic(format, 'gcn.circulars')).toBe(
+        'gcn.circulars'
+      )
+      expect(formatAndNoticeTypeToTopic(format, 'gcn.circulars.grb')).toBe(
+        'gcn.circulars.grb'
+      )
+    }
+  )
+
+  test('prefixes classic notice types with notice format', () => {
+    expect(formatAndNoticeTypeToTopic('text', 'FERMI_GBM_FIN_POS')).toBe(
+      'gcn.classic.text.FERMI_GBM_FIN_POS'
+    )
+    expect(formatAndNoticeTypeToTopic('json', 'gcn.notices.boom.alert')).toBe(
+      'gcn.notices.boom.alert'
+    )
   })
 })
