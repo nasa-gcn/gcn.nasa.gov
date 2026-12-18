@@ -10,10 +10,13 @@ import { dedent } from 'ts-dedent'
 import {
   bodyIsValid,
   emailIsAutoReply,
+  eventTypeMatchers,
   eventTypes,
   eventTypesHumanReadable,
   formatAuthor,
   formatCircularText,
+  formatEventTypeSlug,
+  getEventTypeFromSlug,
   getModifiedFields,
   parseEventFromSubject,
   parseEventTypeFromSubject,
@@ -23,6 +26,7 @@ import type {
   CircularChangeRequest,
   CircularFormat,
 } from '../app/routes/circulars/circulars.lib'
+import { eventTypeDescriptions } from '../app/routes/docs.circulars.event-types/EventTypesTable'
 
 jest.mock('@architect/functions')
 
@@ -1852,5 +1856,60 @@ describe('eventTypesHumanReadable', () => {
     const eventTypesKeys = eventTypes
     const humanReadableNames = Object.keys(eventTypesHumanReadable)
     expect(eventTypesKeys).toEqual(humanReadableNames)
+  })
+})
+
+describe('event type consistency across definitions', () => {
+  const sortedEventTypes = [...eventTypes].sort()
+
+  test('eventTypeMatchers keys match eventTypes', () => {
+    expect(Object.keys(eventTypeMatchers).sort()).toEqual(sortedEventTypes)
+  })
+
+  test('eventTypeDescriptions keys match eventTypeMatchers and eventTypes', () => {
+    const matcherKeys = Object.keys(eventTypeMatchers).sort()
+    const descriptionKeys = Object.keys(eventTypeDescriptions).sort()
+    expect(descriptionKeys).toEqual(matcherKeys)
+    expect(descriptionKeys).toEqual(sortedEventTypes)
+  })
+
+  test('every event type in eventTypeMatchers has a non-empty description', () => {
+    for (const eventType of Object.keys(eventTypeMatchers)) {
+      const description =
+        eventTypeDescriptions[eventType as keyof typeof eventTypeDescriptions]
+      expect(typeof description).toBe('string')
+      expect(description.trim().length).toBeGreaterThan(0)
+    }
+  })
+
+  test('every event type has non-empty singular and plural human-readable names', () => {
+    for (const eventType of eventTypes) {
+      const labels = eventTypesHumanReadable[eventType]
+      expect(labels).toBeDefined()
+      expect(labels.singular.trim().length).toBeGreaterThan(0)
+      expect(labels.plural.trim().length).toBeGreaterThan(0)
+    }
+  })
+
+  test('Misc has no subject matcher patterns', () => {
+    expect(eventTypeMatchers.Misc).toEqual([])
+  })
+
+  test('every non-Misc event type has at least one matcher regex', () => {
+    for (const eventType of eventTypes.filter((type) => type !== 'Misc')) {
+      const matchers = eventTypeMatchers[eventType]
+      expect(matchers.length).toBeGreaterThan(0)
+      for (const pattern of matchers) {
+        expect(pattern).toBeInstanceOf(RegExp)
+      }
+    }
+  })
+
+  test('every event type round-trips through slug helpers', () => {
+    for (const eventType of eventTypes) {
+      expect(getEventTypeFromSlug(formatEventTypeSlug(eventType))).toBe(
+        eventType
+      )
+    }
   })
 })
