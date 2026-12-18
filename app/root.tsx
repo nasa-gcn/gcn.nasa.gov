@@ -276,12 +276,8 @@ export function Layout({ children }: { children?: ReactNode }) {
         <DevBanner />
         <Header />
         <NewsBanner>
-          New! SNEWS2 Notices, IceCube Update, Kafka Rate Limiting, Schema
-          v7.3.0. See{' '}
-          <Link
-            className="usa-link"
-            to="news#snews2-notices-icecube-update-kafka-rate-limiting-schema-v730"
-          >
+          Circulars Issue Resolved. See{' '}
+          <Link className="usa-link" to="news#circulars-issue-resolved">
             news and announcements
           </Link>
         </NewsBanner>
