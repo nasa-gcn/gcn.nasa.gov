@@ -825,9 +825,10 @@ async function sendBulkCircularsTo(circular: Circular, to: string[]) {
 }
 
 export async function sendEventTypedEmails(circular: Circular) {
-  if (!circular.eventType) throw new Response(null, { status: 500 })
-  const to = await getEmailsForEventTypes(circular.eventType)
-  await sendBulkCircularsTo(circular, to)
+  if (circular.eventType) {
+    const to = await getEmailsForEventTypes(circular.eventType)
+    await sendBulkCircularsTo(circular, to)
+  }
 }
 
 export async function createEventTypeBasedCircularEmailSubscription(
