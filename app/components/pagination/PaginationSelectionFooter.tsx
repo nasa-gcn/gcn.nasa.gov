@@ -17,6 +17,9 @@ export default function PaginationSelectionFooter({
   query,
   startDate,
   endDate,
+  eventTypes,
+  eventTypesExclude,
+  eventTypesLogic,
   form,
   view,
 }: {
@@ -26,6 +29,9 @@ export default function PaginationSelectionFooter({
   query?: string
   startDate?: string
   endDate?: string
+  eventTypes?: string[]
+  eventTypesExclude?: string[]
+  eventTypesLogic?: 'AND' | 'OR'
   form: string
   view?: string
 }) {
@@ -60,6 +66,9 @@ export default function PaginationSelectionFooter({
             query={query}
             startDate={startDate}
             endDate={endDate}
+            eventTypes={eventTypes}
+            eventTypesExclude={eventTypesExclude}
+            eventTypesLogic={eventTypesLogic}
             page={page}
             limit={limit}
             totalPages={totalPages}

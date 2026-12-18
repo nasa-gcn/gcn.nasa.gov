@@ -19,12 +19,16 @@ import { useState } from 'react'
 
 import { DateSelector } from './DateSelectorMenu'
 import { EventTypeBreadcrumb } from './EventTypeBreadcrumb'
+import { EventTypeSelectorMenu } from './EventTypeSelectorMenu'
 import { LuceneAccordion } from './LuceneMenu'
 import { SortSelector } from './SortSelectorButton'
 import Hint from '~/components/Hint'
 import { ToolbarButtonGroup } from '~/components/ToolbarButtonGroup'
-import { usePermissionModerator } from '~/root'
-import { eventTypesHumanReadable } from '~/routes/circulars/circulars.lib'
+import { useFeature, usePermissionModerator } from '~/root'
+import {
+  eventTypeIsValid,
+  eventTypesHumanReadable,
+} from '~/routes/circulars/circulars.lib'
 
 import searchImg from 'nasawds/src/img/usa-icons-bg/search--white.svg'
 
@@ -69,6 +73,7 @@ export default function ArchiveHeader({
   const submit = useSubmit()
   const [searchParams] = useSearchParams()
   const userIsModerator = usePermissionModerator()
+  const showEventTypes = useFeature('EVENTTYPE')
 
   // Strip off the ?index param if we navigated here from a form.
   // See https://remix.run/docs/en/main/guides/index-query-param.
@@ -77,6 +82,16 @@ export default function ArchiveHeader({
   const query = searchParams.get('query') || ''
   const startDate = searchParams.get('startDate') || undefined
   const endDate = searchParams.get('endDate') || undefined
+  const eventTypesExclude = [
+    ...new Set(
+      searchParams.getAll('eventTypesExclude').filter(eventTypeIsValid)
+    ),
+  ]
+  const eventTypes = [
+    ...new Set(searchParams.getAll('eventTypes').filter(eventTypeIsValid)),
+  ].filter((type) => !eventTypesExclude.includes(type))
+  const eventTypesLogic =
+    searchParams.get('eventTypesLogic') === 'AND' ? 'AND' : 'OR'
   const sort = searchParams.get('sort') || 'circularID'
   const [view, setView] = useState(searchParams.get('view') || 'index')
   const isGroupView = view === 'group'
@@ -224,6 +239,14 @@ export default function ArchiveHeader({
             form={formId}
             defaultStartDate={startDate}
             defaultEndDate={endDate}
+          />
+        )}
+        {showEventTypes && !isGroupView && !eventType && (
+          <EventTypeSelectorMenu
+            form={formId}
+            defaultEventTypes={eventTypes}
+            defaultEventTypesLogic={eventTypesLogic}
+            defaultEventTypesExclude={eventTypesExclude}
           />
         )}
 
