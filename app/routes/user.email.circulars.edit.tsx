@@ -14,22 +14,18 @@ import { Form, Link, useLoaderData } from '@remix-run/react'
 import {
   Button,
   ButtonGroup,
+  Checkbox,
   Fieldset,
   FormGroup,
   Grid,
   Label,
-  Radio,
   Select,
   TextInput,
 } from '@trussworks/react-uswds'
-import type { ChangeEvent } from 'react'
 import { useState } from 'react'
 
 import { eventTypesHumanReadable } from './circulars/circulars.lib'
-import type {
-  CircularsEventTypeSubscription,
-  EventTypePreference,
-} from './user.email/email_circulars.server'
+import type { CircularsEventTypeSubscription } from './user.email/email_circulars.server'
 import {
   createEventTypeCircularEmailNotification,
   getEventTypeCircularEmailNotification,
@@ -62,18 +58,19 @@ export async function action({ request }: ActionFunctionArgs) {
     'g-recaptcha-response': recaptchaResponse,
     ...rest
   } = Object.fromEntries(data)
-  const eventTypeKeys = Object.keys(rest)
-
-  const eventTypes = eventTypeKeys.map((x) => {
-    return {
-      eventType: x,
-      ignore: rest[x] === 'exclude',
-      uuid: '',
-    }
-  })
 
   if (!(await getValidEmails(user.sub)).some((x) => x.address === recipient))
     throw new Response(null, { status: 403 })
+
+  const eventTypes = Object.keys(rest)
+  // const eventTypes = eventTypeKeys.map((x) => {
+  //   return {
+  //     eventType: x,
+  //     ignore: rest[x] === 'exclude',
+  //     uuid: '',
+  //   }
+  // })
+
   if (intent !== 'delete') await verifyRecaptcha(recaptchaResponse?.toString())
 
   switch (intent) {
@@ -189,14 +186,9 @@ export default function () {
       <Fieldset id="eventTypes">
         {eventTypes.map(([key, value]) => (
           <Grid row key={key} className="flex-align-center margin-y-05">
-            <Grid tablet={{ col: 'fill' }}>{value.plural}</Grid>
-            <Grid tablet={{ col: 'auto' }}>
-              <IncludeExcludeRadioButtons
-                eventTypeKey={key}
-                defaultState={notification.eventTypes.find(
-                  (x) => x.eventType == key
-                )}
-              />
+            {/* <Grid tablet={{ col: 'fill' }}>{value.plural}</Grid> */}
+            <Grid>
+              <Checkbox id={key} name={key} label={value.plural} />
             </Grid>
           </Grid>
         ))}
@@ -229,54 +221,54 @@ export default function () {
   )
 }
 
-function IncludeExcludeRadioButtons({
-  eventTypeKey,
-  defaultState,
-}: {
-  eventTypeKey: string
-  defaultState: EventTypePreference | undefined
-}) {
-  const getInitial = (state?: { ignore: boolean } | null) => {
-    if (!state) return null
-    return state.ignore ? 'exclude' : 'include'
-  }
-  const [selectedOption, setSelectedOption] = useState<
-    'include' | 'exclude' | null
-  >(getInitial(defaultState))
+// function IncludeExcludeRadioButtons({
+//   eventTypeKey,
+//   defaultState,
+// }: {
+//   eventTypeKey: string
+//   defaultState: EventTypePreference | undefined
+// }) {
+//   const getInitial = (state?: { ignore: boolean } | null) => {
+//     if (!state) return null
+//     return state.ignore ? 'exclude' : 'include'
+//   }
+//   const [selectedOption, setSelectedOption] = useState<
+//     'include' | 'exclude' | null
+//   >(getInitial(defaultState))
 
-  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
-    setSelectedOption(e.target.value as 'include' | 'exclude')
-  }
+//   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
+//     setSelectedOption(e.target.value as 'include' | 'exclude')
+//   }
 
-  const handleClear = () => {
-    setSelectedOption(null)
-  }
+//   const handleClear = () => {
+//     setSelectedOption(null)
+//   }
 
-  return (
-    <Grid row>
-      <Radio
-        name={eventTypeKey}
-        key={`${eventTypeKey}-inlcude`}
-        value="include"
-        label="Include"
-        id={`${eventTypeKey}-inlcude`}
-        checked={selectedOption == 'include'}
-        onChange={handleChange}
-        className="padding-x-1"
-      />
-      <Radio
-        name={eventTypeKey}
-        key={`${eventTypeKey}-exclude`}
-        value="exclude"
-        label="Exclude"
-        id={`${eventTypeKey}-exclude`}
-        checked={selectedOption == 'exclude'}
-        onChange={handleChange}
-        className="padding-x-1"
-      />
-      <Button outline type="button" onClick={handleClear}>
-        Clear
-      </Button>
-    </Grid>
-  )
-}
+//   return (
+//     <Grid row>
+//       <Radio
+//         name={eventTypeKey}
+//         key={`${eventTypeKey}-inlcude`}
+//         value="include"
+//         label="Include"
+//         id={`${eventTypeKey}-inlcude`}
+//         checked={selectedOption == 'include'}
+//         onChange={handleChange}
+//         className="padding-x-1"
+//       />
+//       <Radio
+//         name={eventTypeKey}
+//         key={`${eventTypeKey}-exclude`}
+//         value="exclude"
+//         label="Exclude"
+//         id={`${eventTypeKey}-exclude`}
+//         checked={selectedOption == 'exclude'}
+//         onChange={handleChange}
+//         className="padding-x-1"
+//       />
+//       <Button outline type="button" onClick={handleClear}>
+//         Clear
+//       </Button>
+//     </Grid>
+//   )
+// }

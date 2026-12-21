@@ -296,12 +296,7 @@ export function CircularEmailNotificationCard({
       editAction="circulars/edit"
       deleteIntent="unsubscribe_EventType_Circulars"
       typesLabel="Event Types"
-      typesText={eventTypes
-        .map(
-          ({ eventType, ignore }) =>
-            `${eventType}: ${ignore ? 'Excluded' : 'Included'}`
-        )
-        .join(', ')}
+      typesText={eventTypes.map((eventType) => eventType).join(', ')}
     />
   )
 }

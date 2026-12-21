@@ -10,7 +10,7 @@ import { tables } from '@architect/functions'
 import type { EmailSubscription } from '~/lib/email.server'
 
 export type CircularsEventTypeSubscription = EmailSubscription & {
-  eventTypes: EventTypePreference[]
+  eventTypes: string[]
 }
 export type EventTypePreference = {
   uuid: string // Id linking to the EmailSubscription's UUID
@@ -96,12 +96,11 @@ export async function createEventTypeCircularEmailNotification(
     eventTypes: item.eventTypes,
     recipient: item.recipient,
   })
-  const subscriptionPromises = item.eventTypes.map((prefernce) =>
+  const subscriptionPromises = item.eventTypes.map((eventType) =>
     db.circular_eventType_email_subscriptions.put({
       uuid,
-      eventType: prefernce.eventType,
+      eventType,
       recipient: item.recipient,
-      ignore: prefernce.ignore,
     })
   )
 
@@ -182,7 +181,8 @@ export async function updateEventTypeCircularEmailNotification(
   await Promise.all(
     item.eventTypes.map((eventType) =>
       db.circular_eventType_email_subscriptions.put({
-        ...eventType,
+        recipient: item.recipient,
+        eventType,
         uuid: item.uuid,
       })
     )
