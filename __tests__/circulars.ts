@@ -1557,9 +1557,19 @@ describe('parseEventTypeFromSubject', () => {
       expected: ['Gamma-ray Transient', 'GW', 'X-ray Transient'],
     },
     {
-      name: 'Gamma-ray Transient pattern: \\b^HAWC(-\\d{6}[A-Za-z])?:?$\\b',
+      name: 'Gamma-ray Transient pattern: \\bHAWC(?:-\\d{6}[A-Za-z])?\\b',
       subject: 'Alert from the HAWC Burst Monitor HAWC-191019A',
       expected: ['Gamma-ray Transient'],
+    },
+    {
+      name: 'Gamma-ray Transient pattern: \\bHAWC(?:-\\d{6}[A-Za-z])?\\b (mid-subject)',
+      subject: 'HAWC-190806A: Swift-XRT observations',
+      expected: ['Gamma-ray Transient', 'X-ray Transient'],
+    },
+    {
+      name: 'Gamma-ray Transient pattern: \\bSVOM(?!\\/VT|\\/C-GFT)\\b',
+      subject: 'SVOM/sb25021804: SVOM detection of a long X-ray transient',
+      expected: ['Gamma-ray Transient', 'X-ray Transient'],
     },
     {
       name: 'GW pattern: \\bGW\\d+\\b',
