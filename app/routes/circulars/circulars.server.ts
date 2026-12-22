@@ -840,16 +840,14 @@ export async function getEmailsForEventTypes(
     { client },
     {
       TableName,
-      ProjectionExpression: '#uuid, recipient, eventType, #ignore',
+      ProjectionExpression: '#uuid, recipient, eventType',
       ExpressionAttributeNames: {
         '#uuid': 'uuid',
-        '#ignore': 'ignore',
       },
     }
   )
 
-  const preferences: (EventTypePreference & { recipient: string })[] = []
-  const ignoredUuids = new Set<string>()
+  const recipients: string[] = []
 
   for await (const page of pages) {
     if (page.Items) {
@@ -857,15 +855,12 @@ export async function getEmailsForEventTypes(
         recipient: string
       })[]
       for (const item of items) {
-        preferences.push(item)
-        if (item.ignore && eventTypes.includes(item.eventType)) {
-          ignoredUuids.add(item.uuid)
+        if (eventTypes.includes(item.eventType)) {
+          recipients.push(item.recipient)
         }
       }
     }
   }
 
-  return preferences
-    .filter((item) => !ignoredUuids.has(item.uuid))
-    .map((item) => item.recipient)
+  return recipients
 }

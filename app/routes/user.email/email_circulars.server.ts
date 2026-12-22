@@ -15,7 +15,7 @@ export type CircularsEventTypeSubscription = EmailSubscription & {
 export type EventTypePreference = {
   uuid: string // Id linking to the EmailSubscription's UUID
   eventType: string
-  ignore: boolean
+  // ignore: boolean
 }
 
 export async function createCircularEmailNotification(
