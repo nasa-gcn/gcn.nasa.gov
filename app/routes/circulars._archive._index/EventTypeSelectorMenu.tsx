@@ -104,12 +104,15 @@ function TriStateRow({
   }, [state])
 
   return (
-    <div className={styles.row}>
+    <div className="display-flex flex-align-stretch radius-md hover:bg-base-lightest">
       <Checkbox
         form=""
         id={`event-type-check-${slug}`}
         name={`event-type-check-${slug}`}
-        className={classNames('margin-0', styles.rowCheckbox)}
+        className={classNames(
+          'margin-0 position-relative flex-fill minw-0 bg-transparent',
+          styles.rowCheckbox
+        )}
         checked={state === 'include'}
         aria-checked={state === 'exclude' ? 'mixed' : state === 'include'}
         inputRef={inputRef}
@@ -123,25 +126,21 @@ function TriStateRow({
               )}
             </span>
             {state !== 'neutral' && (
-              <span className={styles.stateCell}>
+              <span className="flex-auto">
                 {state === 'include' ? (
-                  <Tag
-                    className={classNames(
-                      'bg-success-dark text-white font-sans-3xs',
-                      styles.stateTag
-                    )}
-                  >
-                    <Icon.Check role="presentation" />
+                  <Tag className="bg-success-dark text-white font-sans-3xs display-inline-flex flex-align-center">
+                    <Icon.Check
+                      className="margin-right-05"
+                      role="presentation"
+                    />
                     Include
                   </Tag>
                 ) : (
-                  <Tag
-                    className={classNames(
-                      'bg-error text-white font-sans-3xs',
-                      styles.stateTag
-                    )}
-                  >
-                    <Icon.Close role="presentation" />
+                  <Tag className="bg-error text-white font-sans-3xs display-inline-flex flex-align-center">
+                    <Icon.Close
+                      className="margin-right-05"
+                      role="presentation"
+                    />
                     Exclude
                   </Tag>
                 )}
@@ -152,7 +151,7 @@ function TriStateRow({
       />
       <Link
         to={`/circulars/types/${slug}`}
-        className={styles.slugLink}
+        className="display-inline-flex flex-align-center flex-justify-center flex-auto padding-x-1 border-left border-base-lighter text-base-darker radius-right-md hover:text-primary hover:bg-primary-lighter"
         title={`View ${pluralName} page`}
         aria-label={`View ${pluralName} page`}
         onClick={onNavigate}
@@ -301,13 +300,18 @@ export function EventTypeSelectorMenu({
       />
 
       <DetailsDropdownContent
-        className={classNames(styles.dropdown, {
+        className={classNames('width-mobile', styles.dropdown, {
           'display-none': !showContent,
         })}
       >
         <CardHeader className="padding-bottom-0">
-          <div className={styles.headerRow}>
-            <div className={styles.headerTitle}>
+          <div
+            className={classNames(
+              'display-flex flex-align-center flex-justify flex-wrap',
+              styles.headerRow
+            )}
+          >
+            <div className="display-flex flex-align-center text-no-wrap">
               <span className="text-bold">Filter by event type</span>
               <Link
                 to="/docs/circulars/archive"
@@ -343,29 +347,29 @@ export function EventTypeSelectorMenu({
         </CardHeader>
 
         <CardBody>
-          <div className={styles.quickActions}>
+          <div className="display-flex flex-align-center margin-bottom-1">
             <Button
               type="button"
               unstyled
               onClick={handleSelectAll}
-              className={styles.inlineButton}
+              className="width-auto"
             >
               Select all ({sortedEventTypes.length})
             </Button>
-            <span className="text-base" aria-hidden="true">
+            <span className="text-base margin-x-1" aria-hidden="true">
               |
             </span>
             <Button
               type="button"
               unstyled
               onClick={handleResetAll}
-              className={styles.inlineButton}
+              className="width-auto"
             >
               Reset
             </Button>
           </div>
 
-          <div className={styles.list}>
+          <div className="maxh-card-lg overflow-y-auto padding-right-05">
             {sortedEventTypes.map((eventType) => {
               const state: EventTypeState = pendingExclude.includes(eventType)
                 ? 'exclude'
@@ -386,7 +390,12 @@ export function EventTypeSelectorMenu({
         </CardBody>
 
         <CardFooter>
-          <div className={styles.footerRow}>
+          <div
+            className={classNames(
+              'display-flex flex-align-center flex-justify flex-wrap',
+              styles.footerRow
+            )}
+          >
             <span className="font-sans-xs text-base-dark">
               {pendingInclude.length > 0 || pendingExclude.length > 0 ? (
                 <>
@@ -397,7 +406,7 @@ export function EventTypeSelectorMenu({
                 'All circulars shown'
               )}
             </span>
-            <ButtonGroup>
+            <ButtonGroup className="margin-0">
               <Button
                 type="button"
                 outline
