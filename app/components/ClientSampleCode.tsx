@@ -100,7 +100,13 @@ export function ClientSampleCode({
             }
             # Subscribe to topics and receive alerts
             consumer.subscribe([${topics.map((topic) => `'${topic}'`).join(`,
-                                `)}])${deduplicate ? '\n            seen_circulars = set()' : ''}
+                                `)}])${
+              deduplicate
+                ? `
+
+            seen_circulars = set()`
+                : ''
+            }
             while True:
                 for message in consumer.consume(timeout=1):
                     if message.error():
@@ -116,6 +122,7 @@ export function ClientSampleCode({
                         if key in seen_circulars:
                             continue
                         seen_circulars.add(key)
+
                     # Print the topic and message ID
                     print(f'topic={message.topic()}, offset={message.offset()}')`
                         : `# Print the topic and message ID
@@ -203,7 +210,12 @@ export function ClientSampleCode({
               }
             }
 
-            ${deduplicate ? 'const seenCirculars = new Set()\n            ' : ''}await consumer.run({
+            ${
+              deduplicate
+                ? `const seenCirculars = new Set()
+            `
+                : ''
+            }await consumer.run({
               eachMessage: async (payload) => {
                 const value = payload.message.value${
                   deduplicate
@@ -214,7 +226,8 @@ export function ClientSampleCode({
                   const key = \`\${circularId}:\${version ?? 1}\`
                   if (seenCirculars.has(key)) return
                   seenCirculars.add(key)
-                }`
+                }
+`
                     : ''
                 }
                 console.log(\`topic=\${payload.topic}, offset=\${payload.message.offset}\`)
@@ -302,7 +315,12 @@ export function ClientSampleCode({
                 }
               }
 
-              ${deduplicate ? 'const seenCirculars = new Set()\n              ' : ''}await consumer.run({
+              ${
+                deduplicate
+                  ? `const seenCirculars = new Set()
+              `
+                  : ''
+              }await consumer.run({
                 eachMessage: async (payload) => {
                   const value = payload.message.value${
                     deduplicate
@@ -313,7 +331,8 @@ export function ClientSampleCode({
                     const key = \`\${circularId}:\${version ?? 1}\`
                     if (seenCirculars.has(key)) return
                     seenCirculars.add(key)
-                  }`
+                  }
+`
                       : ''
                   }
                   console.log(\`topic=\${payload.topic}, offset=\${payload.message.offset}\`)
@@ -498,7 +517,8 @@ export function ClientSampleCode({
                       memcpy(seen[seen_idx], digest, digest_len);
                       seen_idx = (seen_idx + 1) % 1024;
                       if (seen_count < 1024) seen_count++;
-                    }`
+                    }
+`
                       : ''
                   }
                     // We received a message; print its topic and offset.
@@ -585,7 +605,12 @@ export function ClientSampleCode({
               `
               : ''
           }
-              // Consume messages${deduplicate ? '\n              var seenCirculars = new HashSet<string>();' : ''}
+              // Consume messages${
+                deduplicate
+                  ? `
+              var seenCirculars = new HashSet<string>();`
+                  : ''
+              }
               while (true)
               {
                 try
@@ -600,7 +625,8 @@ export function ClientSampleCode({
                     var id = doc.RootElement.GetProperty("circularId").GetInt64();
                     var version = doc.RootElement.TryGetProperty("version", out var v) && v.ValueKind == JsonValueKind.Number ? v.GetInt32() : 1;
                     if (!seenCirculars.Add($"{id}:{version}")) continue;
-                  }`
+                  }
+`
                       : ''
                   }
                   Console.WriteLine(string.Format("topic={0}, offset={1}",consumeResult.Topic, consumeResult.Offset));
@@ -785,6 +811,7 @@ export function ClientSampleCode({
             ).load()${
               deduplicate
                 ? `
+
             # Deduplicate Circulars
             kafka = kafka.withColumn(
                 "dedup_key",
@@ -909,10 +936,11 @@ export function ClientSampleCode({
                                     continue;
                                 }
                             }
+
                             println!("{}", value);
                         }`
                                           : `
-                                      Ok(value) => println!("{}", value),`
+                        Ok(value) => println!("{}", value),`
                                       }
                                   }
                               }
