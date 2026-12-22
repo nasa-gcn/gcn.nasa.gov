@@ -14,10 +14,8 @@ import { Form, Link, useLoaderData } from '@remix-run/react'
 import {
   Button,
   ButtonGroup,
-  Checkbox,
   Fieldset,
   FormGroup,
-  Grid,
   Label,
   Select,
   TextInput,
@@ -33,6 +31,7 @@ import {
 } from './user.email/email_circulars.server'
 import Hint from '~/components/Hint'
 import { ReCAPTCHA, verifyRecaptcha } from '~/components/ReCAPTCHA'
+import { NestedCheckboxes } from '~/components/nested-checkboxes/NestedCheckboxes'
 import { feature } from '~/lib/env.server'
 import { getValidEmails } from '~/lib/user.server'
 import { useRecaptchaSiteKey } from '~/root'
@@ -63,13 +62,6 @@ export async function action({ request }: ActionFunctionArgs) {
     throw new Response(null, { status: 403 })
 
   const eventTypes = Object.keys(rest)
-  // const eventTypes = eventTypeKeys.map((x) => {
-  //   return {
-  //     eventType: x,
-  //     ignore: rest[x] === 'exclude',
-  //     uuid: '',
-  //   }
-  // })
 
   if (intent !== 'delete') await verifyRecaptcha(recaptchaResponse?.toString())
 
@@ -184,14 +176,23 @@ export default function () {
       </Select>
       <Label htmlFor="eventTypes">Event Types</Label>
       <Fieldset id="eventTypes">
-        {eventTypes.map(([key, value]) => (
-          <Grid row key={key} className="flex-align-center margin-y-05">
-            {/* <Grid tablet={{ col: 'fill' }}>{value.plural}</Grid> */}
-            <Grid>
-              <Checkbox id={key} name={key} label={value.plural} />
-            </Grid>
-          </Grid>
-        ))}
+        <NestedCheckboxes
+          nodes={[
+            {
+              nodes: eventTypes.map(([key, value]) => {
+                return {
+                  id: key,
+                  name: key,
+                  label: value.plural,
+                  defaultChecked: notification.eventTypes.includes(key),
+                }
+              }),
+              id: 'all',
+              name: 'all',
+              label: 'All Circulars',
+            },
+          ]}
+        />
       </Fieldset>
       <ReCAPTCHA
         onChange={(value) => {
@@ -220,55 +221,3 @@ export default function () {
     </Form>
   )
 }
-
-// function IncludeExcludeRadioButtons({
-//   eventTypeKey,
-//   defaultState,
-// }: {
-//   eventTypeKey: string
-//   defaultState: EventTypePreference | undefined
-// }) {
-//   const getInitial = (state?: { ignore: boolean } | null) => {
-//     if (!state) return null
-//     return state.ignore ? 'exclude' : 'include'
-//   }
-//   const [selectedOption, setSelectedOption] = useState<
-//     'include' | 'exclude' | null
-//   >(getInitial(defaultState))
-
-//   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
-//     setSelectedOption(e.target.value as 'include' | 'exclude')
-//   }
-
-//   const handleClear = () => {
-//     setSelectedOption(null)
-//   }
-
-//   return (
-//     <Grid row>
-//       <Radio
-//         name={eventTypeKey}
-//         key={`${eventTypeKey}-inlcude`}
-//         value="include"
-//         label="Include"
-//         id={`${eventTypeKey}-inlcude`}
-//         checked={selectedOption == 'include'}
-//         onChange={handleChange}
-//         className="padding-x-1"
-//       />
-//       <Radio
-//         name={eventTypeKey}
-//         key={`${eventTypeKey}-exclude`}
-//         value="exclude"
-//         label="Exclude"
-//         id={`${eventTypeKey}-exclude`}
-//         checked={selectedOption == 'exclude'}
-//         onChange={handleChange}
-//         className="padding-x-1"
-//       />
-//       <Button outline type="button" onClick={handleClear}>
-//         Clear
-//       </Button>
-//     </Grid>
-//   )
-// }
