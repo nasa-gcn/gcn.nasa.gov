@@ -61,123 +61,54 @@ export default function () {
   const hasMultipleCircularTopics =
     topics.filter((topic) => topic.startsWith('gcn.circulars')).length > 1
 
+  const deduplicateCheckbox = hasMultipleCircularTopics && (
+    <Checkbox
+      id="deduplicate"
+      name="deduplicate"
+      className="margin-bottom-2"
+      checked={deduplicate}
+      onChange={(e) => setDeduplicate(e.target.checked)}
+      label="Deduplicate Circulars"
+      labelDescription="Skip duplicate Circulars received across multiple event-type sub-topics."
+    />
+  )
+
+  const sampleCodeProps = {
+    clientName,
+    clientId,
+    clientSecret,
+    topics,
+    listTopics,
+    deduplicate: hasMultipleCircularTopics && deduplicate,
+    deduplicateCheckbox,
+  }
+
   return (
     <>
-      {hasMultipleCircularTopics && (
-        <Checkbox
-          id="deduplicate"
-          name="deduplicate"
-          className="margin-bottom-2"
-          checked={deduplicate}
-          onChange={(e) => setDeduplicate(e.target.checked)}
-          label="Deduplicate Circulars"
-          labelDescription="Skip duplicate Circulars received across multiple event-type sub-topics."
-        />
-      )}
       <Tabs>
         <Tab label="Python">
-          <ClientSampleCode
-            {...{
-              clientName,
-              clientId,
-              clientSecret,
-              topics,
-              listTopics,
-              deduplicate: hasMultipleCircularTopics && deduplicate,
-            }}
-            language="py"
-          />
+          <ClientSampleCode {...sampleCodeProps} language="py" />
         </Tab>
         <Tab label="Node.js (ESM)">
-          <ClientSampleCode
-            {...{
-              clientName,
-              clientId,
-              clientSecret,
-              topics,
-              listTopics,
-              deduplicate: hasMultipleCircularTopics && deduplicate,
-            }}
-            language="mjs"
-          />
+          <ClientSampleCode {...sampleCodeProps} language="mjs" />
         </Tab>
         <Tab label="Node.js (CommonJS)">
-          <ClientSampleCode
-            {...{
-              clientName,
-              clientId,
-              clientSecret,
-              topics,
-              listTopics,
-              deduplicate: hasMultipleCircularTopics && deduplicate,
-            }}
-            language="cjs"
-          />
+          <ClientSampleCode {...sampleCodeProps} language="cjs" />
         </Tab>
         <Tab label="C/C++">
-          <ClientSampleCode
-            {...{
-              clientName,
-              clientId,
-              clientSecret,
-              topics,
-              listTopics,
-              deduplicate: hasMultipleCircularTopics && deduplicate,
-            }}
-            language="c"
-          />
+          <ClientSampleCode {...sampleCodeProps} language="c" />
         </Tab>
         <Tab label="C#">
-          <ClientSampleCode
-            {...{
-              clientName,
-              clientId,
-              clientSecret,
-              topics,
-              listTopics,
-              deduplicate: hasMultipleCircularTopics && deduplicate,
-            }}
-            language="cs"
-          />
+          <ClientSampleCode {...sampleCodeProps} language="cs" />
         </Tab>
         <Tab label="Java">
-          <ClientSampleCode
-            {...{
-              clientName,
-              clientId,
-              clientSecret,
-              topics,
-              listTopics,
-              deduplicate: hasMultipleCircularTopics && deduplicate,
-            }}
-            language="java"
-          />
+          <ClientSampleCode {...sampleCodeProps} language="java" />
         </Tab>
         <Tab label="Rust">
-          <ClientSampleCode
-            {...{
-              clientName,
-              clientId,
-              clientSecret,
-              topics,
-              listTopics,
-              deduplicate: hasMultipleCircularTopics && deduplicate,
-            }}
-            language="rs"
-          />
+          <ClientSampleCode {...sampleCodeProps} language="rs" />
         </Tab>
         <Tab label="PySpark">
-          <ClientSampleCode
-            {...{
-              clientName,
-              clientId,
-              clientSecret,
-              topics,
-              listTopics,
-              deduplicate: hasMultipleCircularTopics && deduplicate,
-            }}
-            language="pyspark"
-          />
+          <ClientSampleCode {...sampleCodeProps} language="pyspark" />
         </Tab>
       </Tabs>
       <Form method="GET" action="../alerts">

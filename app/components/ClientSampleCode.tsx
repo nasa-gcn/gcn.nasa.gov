@@ -6,6 +6,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 import { Link } from '@trussworks/react-uswds'
+import type { ReactNode } from 'react'
 import { dedent } from 'ts-dedent'
 
 import { Highlight } from './Highlight'
@@ -17,6 +18,7 @@ export function ClientSampleCode({
   clientSecret = 'fill me in',
   listTopics = true,
   deduplicate = false,
+  deduplicateCheckbox,
   topics = [
     'gcn.classic.text.FERMI_GBM_FIN_POS',
     'gcn.classic.text.LVC_INITIAL',
@@ -28,6 +30,7 @@ export function ClientSampleCode({
   clientSecret?: string
   listTopics?: boolean
   deduplicate?: boolean
+  deduplicateCheckbox?: ReactNode
   topics?: string[]
   language: 'py' | 'mjs' | 'cjs' | 'c' | 'cs' | 'java' | 'pyspark' | 'rs'
 }) {
@@ -69,6 +72,7 @@ export function ClientSampleCode({
           <p className="usa-paragraph">
             Save the Python code below to a file called <code>example.py</code>:
           </p>
+          {deduplicateCheckbox}
           <Highlight
             language={language}
             filename={`example.${language}`}
@@ -148,6 +152,7 @@ export function ClientSampleCode({
             Save the JavaScript code below to a file called{' '}
             <code>example.mjs</code>:
           </p>
+          {deduplicateCheckbox}
           <Highlight
             language={language}
             filename={`example.${language}`}
@@ -245,6 +250,7 @@ export function ClientSampleCode({
             Save the JavaScript code below to a file called{' '}
             <code>example.cjs</code>:
           </p>
+          {deduplicateCheckbox}
           <Highlight
             language={language}
             filename={`example.${language}`}
@@ -340,6 +346,7 @@ export function ClientSampleCode({
             version 2.2.0 or newer. Then, save the C code below to a file called{' '}
             <code>example.c</code>:
           </p>
+          {deduplicateCheckbox}
           <Highlight
             language={language}
             filename={`example.${language}`}
@@ -539,6 +546,7 @@ export function ClientSampleCode({
             for solution. Browse for and install Confluent.Kafka. Copy the
             following into your Program.cs file.
           </p>
+          {deduplicateCheckbox}
           <Highlight
             language="cs"
             filename={`example.${language}`}
@@ -732,6 +740,7 @@ export function ClientSampleCode({
           <p className="usa-paragraph">
             Save the Python code below to a file called <code>example.py</code>:
           </p>
+          {deduplicateCheckbox}
           <Highlight
             language="py"
             filename="example.py"
@@ -832,6 +841,7 @@ export function ClientSampleCode({
           <p className="usa-paragraph">
             Save the code below to the file <code>src/main.rs</code>:
           </p>
+          {deduplicateCheckbox}
           <Highlight
             language={language}
             filename={`main.${language}`}
