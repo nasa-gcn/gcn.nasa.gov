@@ -276,8 +276,8 @@ export function Layout({ children }: { children?: ReactNode }) {
         <DevBanner />
         <Header />
         <NewsBanner>
-          Circulars Issue Resolved. See{' '}
-          <Link className="usa-link" to="news#circulars-issue-resolved">
+          New! ADAPT Notices and Schema v7.4.0. See{' '}
+          <Link className="usa-link" to="news#adapt-notices-schema-v740">
             news and announcements
           </Link>
         </NewsBanner>
