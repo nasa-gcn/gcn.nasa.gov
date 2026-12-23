@@ -6,8 +6,10 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-@media (max-width: 29.99em) {
-  .dropdown {
+.dropdown {
+  width: 22rem;
+
+  @media (max-width: 29.99em) {
     width: calc(100vw - 1rem);
   }
 }

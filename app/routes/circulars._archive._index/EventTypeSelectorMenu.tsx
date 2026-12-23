@@ -299,7 +299,7 @@ export function EventTypeSelectorMenu({
       />
 
       <DetailsDropdownContent
-        className={classNames('width-mobile', styles.dropdown, {
+        className={classNames(styles.dropdown, {
           'display-none': !showContent,
         })}
       >
