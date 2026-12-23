@@ -103,7 +103,7 @@
     "@aws-sdk/util-dynamodb": "3.996.9",
     "@babel/preset-env": "^7.28.3",
     "@babel/preset-typescript": "^7.27.0",
-    "@gitlab/svgs": "^3.83.0",
+    "@gitlab/svgs": "^3.177.0",
     "@nasa-gcn/architect-plugin-dynamodb-local": "^2.0.0",
     "@nasa-gcn/architect-plugin-search": "^1.11.0",
     "@nasa-gcn/architect-plugin-tracing": "^2.0.1",
