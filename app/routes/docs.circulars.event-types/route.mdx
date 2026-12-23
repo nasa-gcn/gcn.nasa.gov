@@ -1,0 +1,174 @@
+---
+handle:
+  breadcrumb: Event Types
+---
+
+import {
+  Alert,
+  ProcessList,
+  ProcessListHeading,
+  ProcessListItem,
+} from '@trussworks/react-uswds'
+
+import { feature } from '~/lib/env.server'
+
+import { EventTypeMatchers, EventTypesTable } from './EventTypesTable'
+
+export async function loader() {
+  if (!feature('EVENTTYPE')) throw new Response(null, { status: 404 })
+  return null
+}
+
+# Event Types
+
+Circulars are automatically assigned one or more event types based on keywords and patterns in the Circular subject line using [regular expressions](https://ubuntu.com/blog/regex-basics). Event types allow you to browse Circulars by their associated transient type, filter searches in the [Circulars archive](/circulars), subscribe to targeted email notifications, and consume category-specific Kafka topics.
+
+A Circular is assigned multiple event types whenever its subject matches more than one category. For example, a Circular reporting optical follow-up of a gamma-ray burst afterglow is tagged with `GRB`, `Afterglow`, and `Optical Transient`. If a Circular's subject does not match any category pattern, it is assigned `Miscellaneous` (`Misc`).
+
+The following sections describe how event types are assigned, how to browse and filter event types in the archive, email notifications, and Kafka streams.
+
+- [How Event Types Are Assigned](event-types#how-event-types-are-assigned) describes the automatic matching rules that determine what event types are assigned to each Circular.
+- [Supported Event Types](event-types#supported-event-types) lists all current event types, archive links, identifiers, and Kafka topics.
+- [Browsing and Filtering in the Archive](event-types#browsing-and-filtering-in-the-archive) explains dedicated event type pages and the archive search filter.
+- [Subscribing to Event Types](event-types#subscribing-by-event-type) covers email notifications and Kafka sub-topics.
+- [Requesting Corrections or New Event Types](event-types#requesting-corrections-or-new-event-types) outlines how to update tags on existing Circulars or request new categories.
+
+## How Event Types Are Assigned
+
+Whenever a new Circular is submitted, GCN matches its subject line against a list of regular expressions for each event type. Every category whose patterns match is added once to the Circular's event type list. If no pattern matches, GCN assigns `Misc` (`Miscellaneous`).
+
+Event types are displayed in the header of each Circular page under the "Type" label as clickable links and are included as an array with the key `eventType` in the JSON version of Circulars and in Kafka messages:
+
+```json
+{
+  "circularId": 32060,
+  "subject": "GRB 220518A: Swift detection of an optical afterglow",
+  "eventId": "GRB 220518A",
+  "eventType": ["GRB", "Afterglow", "Optical Transient"]
+}
+```
+
+Following the subject-line requirements in the [Style Guide](/docs/circulars/styleguide) helps ensure that your Circulars are tagged accurately upon submission.
+
+<EventTypeMatchers />
+
+## Supported Event Types
+
+The table below lists all currently supported event types. Selecting an event type name opens its dedicated archive page. The Identifier column shows the string used in JSON payloads and archive query parameters, and the Kafka Topic column shows the corresponding Kafka sub-topic name.
+
+<EventTypesTable />
+
+## Browsing and Filtering in the Archive
+
+You can browse Circulars by event type on dedicated category pages or combine event type filters with keyword and date searches in the [Circulars archive](/circulars).
+
+### Dedicated Event Type Pages
+
+Each event type has a dedicated archive page at `/circulars/types/<event-type>` (for example, `/circulars/types/grb` for Gamma-ray Bursts or `/circulars/types/x-ray-transient` for X-ray Transients). You can open these pages by clicking any tag listed under "Type" in a Circular header, by clicking the link icon next to an event type inside the "Filter by event type" dropdown, or by using the dropdown at the top of an event type page.
+
+Dedicated event type pages support keyword search, [Advanced Search](/docs/circulars/archive#advanced-search), and [Date Filtering](/docs/circulars/archive#date-filtering) within that category. To filter across multiple event types or exclude specific categories, use the main [Circulars archive](/circulars).
+
+### Filtering Search Results
+
+In the [Circulars archive](/circulars), select the dropdown button labeled "Filter by event type" in the search toolbar to narrow results to specific event types.
+
+Selecting an event type cycles through three states: unselected (neutral), "Include", and "Exclude". Results must match included event types, and any Circular tagged with an excluded event type is omitted from the results, with exclusion taking precedence over inclusion. You can select multiple event types to include or exclude as part of your query.
+
+When two or more event types are set to "Include", you can switch between "Any (OR)" (the default, which matches Circulars tagged with at least one of the included types) and "All (AND)" (which matches only Circulars tagged with all selected event types). Use "Select all" to mark all event types for inclusion, "Reset" to clear selections, "Cancel" to close the menu without applying changes, and "Apply" to update the search results. Event type filters can be used alongside keyword queries, [Date Filtering](/docs/circulars/archive#date-filtering), and [Advanced Search](/docs/circulars/archive#advanced-search).
+
+## Subscribing by Event Type
+
+You can subscribe to specific event types by email or by streaming dedicated Kafka sub-topics (see above for the list of supported event types and their corresponding Kafka topic names).
+
+### Email Notifications
+
+Follow these steps to create email notification subscriptions for selected event types.
+
+<ProcessList>
+  <ProcessListItem>
+    <ProcessListHeading type="h3">Sign in / Sign up</ProcessListHeading>
+    Sign up for GCN or sign in to your existing account by tapping the [Sign in
+    / Sign up](/login) button in the navigation bar.
+  </ProcessListItem>
+  <ProcessListItem>
+    <ProcessListHeading type="h3">
+      Go to Email Notifications Settings
+    </ProcessListHeading>
+    Once you are signed in, open the user menu in the navigation bar and go to
+    [Email Notifications](/user/email).
+  </ProcessListItem>
+  <ProcessListItem>
+    <ProcessListHeading type="h3">
+      Check Existing Subscription
+    </ProcessListHeading>
+    If you are currently subscribed to all GCN Circulars via the main
+    "Circulars" "On/Off" toggle (including subscriptions migrated from GCN
+    Classic), you will continue receiving every Circular while that toggle is
+    "On". Leaving the main "Circulars" toggle "On" while also creating an event
+    type subscription for the same email address will send duplicate emails for
+    matching Circulars. To receive only your selected event types, set the main
+    "Circulars" toggle to "Off".
+  </ProcessListItem>
+  <ProcessListItem>
+    <ProcessListHeading type="h3">
+      Create a Circulars by Event Type Subscription
+    </ProcessListHeading>
+    Under "Circulars by Event Type", select "Add". Enter a descriptive name for
+    this configuration, select which email address associated with your account
+    you want to use, select the checkboxes for the event types you want to
+    receive, and save your preferences.
+  </ProcessListItem>
+  <ProcessListItem>
+    <ProcessListHeading type="h3">
+      Self-Manage Your Subscriptions
+    </ProcessListHeading>
+    Your event type subscriptions are listed on the [Email
+    Notifications](/user/email) page, where you can edit or delete them at any
+    time. The "Test Message" button sends a test email to the recipient address
+    so that you can verify delivery. You can create multiple configurations with
+    different event type selections or recipient addresses.
+  </ProcessListItem>
+</ProcessList>
+
+<Alert
+  type="info"
+  headingLevel="h4"
+  heading="Circulars with multiple event types"
+>
+  If a Circular is tagged with multiple event types, it will be delivered if any
+  of its event types is selected in your subscription. If you want to receive
+  all GCN Circulars regardless of event type, use the main "Circulars" "On/Off"
+  toggle on the [Email Notifications](/user/email) page instead.
+</Alert>
+
+### Kafka Sub-topics
+
+When a Circular is published or updated, GCN distributes its JSON to the main `gcn.circulars` topic and to a sub-topic for each assigned event type. Sub-topic names follow the pattern `gcn.circulars.<event_type>`, with the identifier converted to lowercase and spaces replaced by underscores (for example, `gcn.circulars.grb` or `gcn.circulars.x-ray_transient`). See the [Supported Event Types](event-types#supported-event-types) table for the full list of topic names.
+
+To consume event-type Kafka topics, configure your client following [Subscribing to Circulars](/docs/circulars/subscribing#stream-circulars-over-kafka) and [Kafka Client Setup](/docs/client), and include the desired `gcn.circulars.<event_type>` topic names in your subscription list.
+
+If your client subscribes to multiple event-type topics and a Circular carries more than one matching tag, your client will receive a message on each matching topic; you can deduplicate messages using the `circularId` field. As with `gcn.circulars`, revised Circular versions from [corrections](/docs/circulars/corrections) and weekly ADS bibliographic updates are also published to the Circular's event-type topics.
+
+## Requesting Corrections or New Event Types
+
+### Correcting Event Types
+
+Anyone with a [peer endorsement](/docs/circulars/submitting#to-request-a-peer-endorsement) can request event type changes for a Circular through a [correction request](/docs/circulars/corrections) :
+
+1. Go to the Circular in the [Circulars archive](/circulars) and select "Edit".
+2. Uncheck "Automatically fill event types from subject" to enable the event type checkboxes.
+3. Select or deselect the appropriate event types, then select "Request Correction".
+
+GCN Team moderators will review the request and approve or follow up via the GCN help desk ticketing system.
+
+### Requesting changes to subject-line matching rules for an existing event type
+
+Event types and their subject-line matching rules are maintained by the GCN Team. If you would like to request a change to existing subject matching rules or additional rules for an existing event type, submit a request via [the contact form](/contact) or open an issue on the [GCN GitHub repository](https://github.com/nasa-gcn/gcn.nasa.gov/issues/new/choose).
+
+Please specify the event type that you would like to update, a brief justification for the addition or change, and example Circulars that should match(along with examples that should not match, if applicable). The GCN Team will review the request and update the matching rules if appropriate.
+
+### Requesting a New Event Type
+
+Similar to requesting changes to existing event types, you can propose a new event type by submitting a request via [the contact form](/contact) or opening an issue on the [GCN GitHub repository](https://github.com/nasa-gcn/gcn.nasa.gov/issues/new/choose).
+
+Please include the proposed event type, a brief description of the value it will provide to the GCN community, relevant missions or instruments, and links to existing circulars that would be matched by the new event type. The GCN Team will review the request and add the new event type if appropriate.
