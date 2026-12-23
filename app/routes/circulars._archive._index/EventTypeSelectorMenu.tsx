@@ -123,14 +123,7 @@ function TriStateRow({
           aria-checked={state === 'exclude' ? 'mixed' : state === 'include'}
           inputRef={inputRef}
           onChange={onCycle}
-          label={
-            <>
-              {humanReadable}
-              {eventType !== humanReadable && (
-                <span className="text-base"> ({eventType})</span>
-              )}
-            </>
-          }
+          label={humanReadable}
         />
       </Grid>
       {state !== 'neutral' && (
