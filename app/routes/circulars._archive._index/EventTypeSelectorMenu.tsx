@@ -13,6 +13,7 @@ import {
   CardFooter,
   CardHeader,
   Checkbox,
+  Grid,
   Icon,
   Tag,
 } from '@trussworks/react-uswds'
@@ -104,61 +105,66 @@ function TriStateRow({
   }, [state])
 
   return (
-    <div className="display-flex flex-align-stretch radius-md hover:bg-base-lightest">
-      <Checkbox
-        form=""
-        id={`event-type-check-${slug}`}
-        name={`event-type-check-${slug}`}
-        className={classNames(
-          'margin-0 position-relative flex-fill minw-0 bg-transparent',
-          styles.rowCheckbox
-        )}
-        checked={state === 'include'}
-        aria-checked={state === 'exclude' ? 'mixed' : state === 'include'}
-        inputRef={inputRef}
-        onChange={onCycle}
-        label={
-          <>
-            <span>
+    <Grid
+      row
+      gap={1}
+      className={classNames(
+        'flex-align-center flex-no-wrap padding-x-1 padding-y-05 radius-md hover:bg-base-lightest',
+        styles.row
+      )}
+    >
+      <Grid col="fill" className="minw-0">
+        <Checkbox
+          form=""
+          id={`event-type-check-${slug}`}
+          name={`event-type-check-${slug}`}
+          className="margin-0 bg-transparent"
+          checked={state === 'include'}
+          aria-checked={state === 'exclude' ? 'mixed' : state === 'include'}
+          inputRef={inputRef}
+          onChange={onCycle}
+          label={
+            <>
               {humanReadable}
               {eventType !== humanReadable && (
                 <span className="text-base"> ({eventType})</span>
               )}
-            </span>
-            {state !== 'neutral' && (
-              <span className="flex-auto">
-                {state === 'include' ? (
-                  <Tag className="bg-success-dark text-white font-sans-3xs display-inline-flex flex-align-center">
-                    <Icon.Check
-                      className="margin-right-05"
-                      role="presentation"
-                    />
-                    Include
-                  </Tag>
-                ) : (
-                  <Tag className="bg-error text-white font-sans-3xs display-inline-flex flex-align-center">
-                    <Icon.Close
-                      className="margin-right-05"
-                      role="presentation"
-                    />
-                    Exclude
-                  </Tag>
-                )}
-              </span>
+            </>
+          }
+        />
+      </Grid>
+      {state !== 'neutral' && (
+        <Grid col="auto">
+          <label
+            htmlFor={`event-type-check-${slug}`}
+            className="cursor-pointer display-inline-flex"
+          >
+            {state === 'include' ? (
+              <Tag className="bg-success-dark text-white font-sans-3xs display-inline-flex flex-align-center">
+                <Icon.Check className="margin-right-05" role="presentation" />
+                Include
+              </Tag>
+            ) : (
+              <Tag className="bg-error text-white font-sans-3xs display-inline-flex flex-align-center">
+                <Icon.Close className="margin-right-05" role="presentation" />
+                Exclude
+              </Tag>
             )}
-          </>
-        }
-      />
-      <Link
-        to={`/circulars/types/${slug}`}
-        className="display-inline-flex flex-align-center flex-justify-center flex-auto padding-x-1 border-left border-base-lighter text-base-darker radius-right-md hover:text-primary hover:bg-primary-lighter"
-        title={`View ${pluralName} page`}
-        aria-label={`View ${pluralName} page`}
-        onClick={onNavigate}
-      >
-        <Icon.Launch role="presentation" />
-      </Link>
-    </div>
+          </label>
+        </Grid>
+      )}
+      <Grid col="auto">
+        <Link
+          to={`/circulars/types/${slug}`}
+          className="display-inline-flex flex-align-center flex-justify-center padding-x-1 border-left border-base-lighter text-base-darker radius-right-md hover:text-primary hover:bg-primary-lighter"
+          title={`View ${pluralName} page`}
+          aria-label={`View ${pluralName} page`}
+          onClick={onNavigate}
+        >
+          <Icon.Launch role="presentation" />
+        </Link>
+      </Grid>
+    </Grid>
   )
 }
 
@@ -305,13 +311,11 @@ export function EventTypeSelectorMenu({
         })}
       >
         <CardHeader className="padding-bottom-0">
-          <div
-            className={classNames(
-              'display-flex flex-align-center flex-justify flex-wrap',
-              styles.headerRow
-            )}
-          >
-            <div className="display-flex flex-align-center text-no-wrap">
+          <Grid row gap={1} className="flex-align-center flex-justify">
+            <Grid
+              col="auto"
+              className="display-flex flex-align-center text-no-wrap"
+            >
               <span className="text-bold">Filter by event type</span>
               <Link
                 to="/docs/circulars/archive"
@@ -321,29 +325,31 @@ export function EventTypeSelectorMenu({
               >
                 <Icon.Help role="presentation" />
               </Link>
-            </div>
+            </Grid>
 
-            <ButtonGroup type="segmented" className="margin-0">
-              <Button
-                type="button"
-                outline={pendingLogic !== 'OR'}
-                onClick={() => setPendingLogic('OR')}
-                className="padding-y-05 padding-x-1"
-                title="Match ANY included event type"
-              >
-                Any (OR)
-              </Button>
-              <Button
-                type="button"
-                outline={pendingLogic !== 'AND'}
-                onClick={() => setPendingLogic('AND')}
-                className="padding-y-05 padding-x-1"
-                title="Match ALL included event types"
-              >
-                All (AND)
-              </Button>
-            </ButtonGroup>
-          </div>
+            <Grid col="auto">
+              <ButtonGroup type="segmented" className="margin-0">
+                <Button
+                  type="button"
+                  outline={pendingLogic !== 'OR'}
+                  onClick={() => setPendingLogic('OR')}
+                  className="padding-y-05 padding-x-1"
+                  title="Match ANY included event type"
+                >
+                  Any (OR)
+                </Button>
+                <Button
+                  type="button"
+                  outline={pendingLogic !== 'AND'}
+                  onClick={() => setPendingLogic('AND')}
+                  className="padding-y-05 padding-x-1"
+                  title="Match ALL included event types"
+                >
+                  All (AND)
+                </Button>
+              </ButtonGroup>
+            </Grid>
+          </Grid>
         </CardHeader>
 
         <CardBody>
@@ -369,7 +375,12 @@ export function EventTypeSelectorMenu({
             </Button>
           </div>
 
-          <div className="maxh-card-lg overflow-y-auto padding-right-05">
+          <div
+            className={classNames(
+              'maxh-card-lg overflow-y-auto padding-right-05',
+              styles.list
+            )}
+          >
             {sortedEventTypes.map((eventType) => {
               const state: EventTypeState = pendingExclude.includes(eventType)
                 ? 'exclude'
@@ -390,40 +401,39 @@ export function EventTypeSelectorMenu({
         </CardBody>
 
         <CardFooter>
-          <div
-            className={classNames(
-              'display-flex flex-align-center flex-justify flex-wrap',
-              styles.footerRow
-            )}
-          >
-            <span className="font-sans-xs text-base-dark">
-              {pendingInclude.length > 0 || pendingExclude.length > 0 ? (
-                <>
-                  <strong>{pendingInclude.length}</strong> included,{' '}
-                  <strong>{pendingExclude.length}</strong> excluded
-                </>
-              ) : (
-                'All circulars shown'
-              )}
-            </span>
-            <ButtonGroup className="margin-0">
-              <Button
-                type="button"
-                outline
-                className="padding-y-1 padding-x-2"
-                onClick={closeDropdown}
-              >
-                Cancel
-              </Button>
-              <Button
-                type="button"
-                className="padding-y-1 padding-x-2"
-                onClick={handleApply}
-              >
-                Apply
-              </Button>
-            </ButtonGroup>
-          </div>
+          <Grid row gap={1} className="flex-align-center flex-justify">
+            <Grid col="auto">
+              <span className="font-sans-xs text-base-dark">
+                {pendingInclude.length > 0 || pendingExclude.length > 0 ? (
+                  <>
+                    <strong>{pendingInclude.length}</strong> included,{' '}
+                    <strong>{pendingExclude.length}</strong> excluded
+                  </>
+                ) : (
+                  'All circulars shown'
+                )}
+              </span>
+            </Grid>
+            <Grid col="auto">
+              <ButtonGroup className="margin-0 flex-row flex-no-wrap">
+                <Button
+                  type="button"
+                  outline
+                  className="padding-y-1 padding-x-2 width-auto"
+                  onClick={closeDropdown}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="button"
+                  className="padding-y-1 padding-x-2 width-auto"
+                  onClick={handleApply}
+                >
+                  Apply
+                </Button>
+              </ButtonGroup>
+            </Grid>
+          </Grid>
         </CardFooter>
       </DetailsDropdownContent>
     </div>

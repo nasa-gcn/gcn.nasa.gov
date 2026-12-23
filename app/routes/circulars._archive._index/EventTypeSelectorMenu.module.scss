@@ -12,43 +12,14 @@
   }
 }
 
-.headerRow {
-  gap: 0.5rem;
-
-  :global(.usa-button) {
-    width: auto;
-  }
+.list {
+  overscroll-behavior: contain;
 }
 
-.rowCheckbox {
+.row {
+  user-select: none;
+
   :global(.usa-checkbox__label) {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    width: 100%;
-    margin: 0;
-    padding: 0.5rem 0.5rem 0.5rem 2.5rem;
-    user-select: none;
-
-    &::before {
-      left: 0.5rem;
-      top: 50%;
-      transform: translateY(-50%);
-      margin: 0;
-    }
-  }
-}
-
-.footerRow {
-  gap: 0.5rem;
-
-  :global(.usa-button-group) {
-    flex-direction: row;
-    flex-wrap: nowrap;
-  }
-
-  :global(.usa-button) {
-    width: auto;
+    margin-top: 0;
   }
 }
