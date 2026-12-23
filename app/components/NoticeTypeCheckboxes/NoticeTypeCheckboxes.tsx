@@ -156,7 +156,7 @@ export function NoticeTypeCheckboxes({
     setAlertEstimate(estimate)
 
     if (validationFunction) {
-      validationFunction(userSelected.size)
+      validationFunction(selectedCounter)
     }
   }
 
