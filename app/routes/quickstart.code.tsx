@@ -34,7 +34,10 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const { clientId, noticeFormat, ...rest } = Object.fromEntries(
     new URL(request.url).searchParams
   )
-  const noticeTypes = Object.keys(rest)
+  const hasAllCirculars = 'gcn.circulars' in rest
+  const noticeTypes = Object.keys(rest).filter(
+    (key) => !(hasAllCirculars && key.startsWith('gcn.circulars.'))
+  )
   const clientCredentialProps = await getClientCredential(clientId, user.sub)
   return {
     noticeFormat,

@@ -37,7 +37,8 @@ export function CircularTopicsCheckboxes({
           id: topic,
           name: topic,
           className: 'sub-option',
-          defaultChecked: defaultSelected?.includes(topic) ?? false,
+          defaultChecked:
+            defaultAll || (defaultSelected?.includes(topic) ?? false),
           label: (
             <>
               {eventTypesHumanReadable[eventType]?.singular ?? eventType}
@@ -75,7 +76,6 @@ export function CircularTopicsCheckboxes({
           {
             id: showEventTypes ? 'gcn.circulars' : 'Circulars',
             name: showEventTypes ? 'gcn.circulars' : '',
-            defaultChecked: showEventTypes && defaultAll,
             link: showEventTypes ? '/docs/circulars/event-types' : '/circulars',
             label: showEventTypes ? (
               <>
