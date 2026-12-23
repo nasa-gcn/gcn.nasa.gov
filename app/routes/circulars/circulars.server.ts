@@ -30,6 +30,7 @@ import {
   manageSynonymOnVersionUpdates,
   tryInitSynonym,
 } from '../synonyms/synonyms.server'
+import type { EventTypePreference } from '../user.email/email_circulars.server'
 import {
   bodyIsValid,
   eventTypesAreValid,
@@ -46,7 +47,6 @@ import type {
   CircularChangeRequestKeys,
   CircularMetadata,
 } from './circulars.lib'
-import type { EmailSubscription } from '~/lib/email.server'
 import { sendEmail, sendEmailBulk } from '~/lib/email.server'
 import { feature, origin } from '~/lib/env.server'
 import { truncateJsonMaxBytes } from '~/lib/utils'
@@ -58,15 +58,6 @@ type Require<T, K extends keyof T> = Omit<T, K> & Required<Pick<T, K>>
 export const submitterGroup = 'gcn.nasa.gov/circular-submitter'
 export const moderatorGroup = 'gcn.nasa.gov/circular-moderator'
 
-export type CircularsEventTypeSubscriptions = EmailSubscription & {
-  eventTypes: EventTypePreference[]
-}
-
-type EventTypePreference = {
-  uuid: string // Id linking to the EmailSubscription's UUID
-  eventType: string
-  ignore: boolean
-}
 const fromName = 'GCN Circulars'
 
 const getDynamoDBAutoIncrement = memoizee(
@@ -832,33 +823,6 @@ export async function sendEventTypedEmails(circular: Circular) {
   }
 }
 
-export async function createEventTypeBasedCircularEmailSubscription(
-  item: CircularsEventTypeSubscriptions
-) {
-  const created = Date.now()
-  const uuid = crypto.randomUUID()
-
-  const db = await tables()
-  const main = db.circular_eventType_email.put({
-    sub: item.sub,
-    uuid,
-    name: item.name,
-    created,
-    eventNames: item.eventTypes,
-    recipient: item.recipient,
-  })
-  const subscriptionPromises = item.eventTypes.map((prefernce) =>
-    db.circular_eventType_email_subscriptions.put({
-      uuid,
-      eventType: prefernce.eventType,
-      recipient: item.recipient,
-      ignore: prefernce.ignore,
-    })
-  )
-
-  await Promise.all([main, ...subscriptionPromises])
-}
-
 /**
  * Given a list of eventType strings from a circular, retrieve addresses from users
  * who have created notification sets that include this event type. If the type is
@@ -876,16 +840,14 @@ export async function getEmailsForEventTypes(
     { client },
     {
       TableName,
-      ProjectionExpression: '#uuid, recipient, eventType, #ignore',
+      ProjectionExpression: '#uuid, recipient, eventType',
       ExpressionAttributeNames: {
         '#uuid': 'uuid',
-        '#ignore': 'ignore',
       },
     }
   )
 
-  const preferences: (EventTypePreference & { recipient: string })[] = []
-  const ignoredUuids = new Set<string>()
+  const recipients: string[] = []
 
   for await (const page of pages) {
     if (page.Items) {
@@ -893,15 +855,12 @@ export async function getEmailsForEventTypes(
         recipient: string
       })[]
       for (const item of items) {
-        preferences.push(item)
-        if (item.ignore && eventTypes.includes(item.eventType)) {
-          ignoredUuids.add(item.uuid)
+        if (eventTypes.includes(item.eventType)) {
+          recipients.push(item.recipient)
         }
       }
     }
   }
 
-  return preferences
-    .filter((item) => !ignoredUuids.has(item.uuid))
-    .map((item) => item.recipient)
+  return recipients
 }

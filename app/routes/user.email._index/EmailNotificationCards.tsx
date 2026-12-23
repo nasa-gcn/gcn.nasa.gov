@@ -1,3 +1,10 @@
+/*!
+ * Copyright © 2023 United States Government as represented by the
+ * Administrator of the National Aeronautics and Space Administration.
+ * All Rights Reserved.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
 import { Form, useFetcher } from '@remix-run/react'
 import type { ModalRef } from '@trussworks/react-uswds'
 import {
@@ -10,28 +17,87 @@ import {
   ModalHeading,
   ModalToggleButton,
 } from '@trussworks/react-uswds'
+import type { ReactNode, RefObject } from 'react'
 import { useEffect, useRef, useState } from 'react'
 
+import type { CircularsEventTypeSubscription } from '../user.email/email_circulars.server'
 import type { EmailNotificationVM } from '../user.email/email_notices.server'
 import { ReCAPTCHA } from '~/components/ReCAPTCHA'
 import TimeAgo from '~/components/TimeAgo'
 import { ToolbarButtonGroup } from '~/components/ToolbarButtonGroup'
 import { useRecaptchaSiteKey } from '~/root'
 
-export default function EmailNotificationCard({
+const iconClassName = 'margin-y-neg-2px'
+
+/**
+ * Shared modal wrapper: handles aria wiring, heading, description,
+ * and the renderToPortal workaround.
+ */
+function CardModal({
+  id,
+  ariaPrefix,
+  modalRef,
+  heading,
+  description,
+  children,
+}: {
+  id: string
+  ariaPrefix: string
+  modalRef: RefObject<ModalRef>
+  heading: ReactNode
+  description: ReactNode
+  children?: ReactNode
+}) {
+  const headingId = `${ariaPrefix}-heading`
+  const descriptionId = `${ariaPrefix}-description`
+  return (
+    <Modal
+      id={id}
+      ref={modalRef}
+      aria-labelledby={headingId}
+      aria-describedby={descriptionId}
+      renderToPortal={false} // FIXME: https://github.com/trussworks/react-uswds/pull/1890#issuecomment-1023730448
+    >
+      <ModalHeading id={headingId}>{heading}</ModalHeading>
+      <p id={descriptionId}>{description}</p>
+      {children}
+    </Modal>
+  )
+}
+
+type NotificationCardProps = Pick<
+  EmailNotificationVM,
+  'uuid' | 'name' | 'created' | 'recipient'
+> & {
+  /** Route used by the Edit button's GET form */
+  editAction: string
+  /** Value of the hidden "intent" field submitted by the Delete modal */
+  deleteIntent: string
+  /** Optional extra detail lines rendered under the recipient */
+  details?: ReactNode
+  /** Label + content for the bottom "types" row */
+  typesLabel: string
+  typesText: string
+}
+
+function NotificationCard({
   uuid,
   name,
   created,
   recipient,
-  format,
-  noticeTypes,
-}: EmailNotificationVM) {
+  editAction,
+  deleteIntent,
+  details,
+  typesLabel,
+  typesText,
+}: NotificationCardProps) {
   const deleteModalRef = useRef<ModalRef>(null)
   const testModalRef = useRef<ModalRef>(null)
   const testConfirmRef = useRef<ModalRef>(null)
   const deleteFetcher = useFetcher()
   const testFetcher = useFetcher()
   const disabled = deleteFetcher.state !== 'idle'
+  const testIdle = testFetcher.state === 'idle'
   const [recaptchaValid, setRecaptchaValid] = useState(!useRecaptchaSiteKey())
 
   useEffect(() => {
@@ -48,7 +114,7 @@ export default function EmailNotificationCard({
 
   return (
     <>
-      <Grid key={uuid} row style={disabled ? { opacity: '50%' } : undefined}>
+      <Grid row style={disabled ? { opacity: '50%' } : undefined}>
         <Grid row className="full-width-span">
           <div className="tablet:grid-col flex-fill">
             <div className="segmented-card-headline">
@@ -62,24 +128,22 @@ export default function EmailNotificationCard({
             <div className="display-flex">
               <small>Recipient: {recipient}</small>
             </div>
-            <div className="display-flex">
-              <small>Notice Format: {format}</small>
-            </div>
+            {details}
           </div>
           <div className="tablet:grid-col flex-auto">
             <ToolbarButtonGroup>
               <ModalToggleButton
                 opener
-                disabled={disabled || testFetcher.state !== 'idle'}
+                disabled={disabled || !testIdle}
                 modalRef={testConfirmRef}
                 type="button"
               >
                 Test Message
               </ModalToggleButton>
-              <Form method="GET" action="edit">
+              <Form method="GET" action={editAction}>
                 <input type="hidden" name="uuid" value={uuid} />
                 <Button type="submit" outline disabled={disabled}>
-                  <Icon.Edit role="presentation" className="margin-y-neg-2px" />
+                  <Icon.Edit role="presentation" className={iconClassName} />
                   Edit
                 </Button>
               </Form>
@@ -90,7 +154,7 @@ export default function EmailNotificationCard({
                 type="button"
                 className="usa-button--secondary"
               >
-                <Icon.Delete role="presentation" className="margin-y-neg-2px" />
+                <Icon.Delete role="presentation" className={iconClassName} />
                 Delete
               </ModalToggleButton>
             </ToolbarButtonGroup>
@@ -98,27 +162,26 @@ export default function EmailNotificationCard({
         </Grid>
         <Grid row className="width-full">
           <small className="notice-types-overflow">
-            Notice Types: {noticeTypes.join(', ')}
+            {typesLabel}: {typesText}
           </small>
         </Grid>
       </Grid>
-      <Modal
+
+      <CardModal
         id="modal-delete"
-        ref={deleteModalRef}
-        aria-labelledby="modal-delete-heading"
-        aria-describedby="modal-delete-description"
-        renderToPortal={false} // FIXME: https://github.com/trussworks/react-uswds/pull/1890#issuecomment-1023730448
+        ariaPrefix="modal-delete"
+        modalRef={deleteModalRef}
+        heading="Delete Email Notification"
+        description={
+          <>
+            Are you sure that you want to delete the email notification named “
+            {name}”?
+          </>
+        }
       >
         <deleteFetcher.Form method="POST">
           <input type="hidden" name="uuid" value={uuid} />
-          <input type="hidden" name="intent" value="delete" />
-          <ModalHeading id="modal-delete-heading">
-            Delete Email Notification
-          </ModalHeading>
-          <p id="modal-delete-description">
-            Are you sure that you want to delete the email notification named “
-            {name}”?
-          </p>
+          <input type="hidden" name="intent" value={deleteIntent} />
           <p>This action cannot be undone.</p>
           <ModalFooter>
             <ModalToggleButton modalRef={deleteModalRef} closer outline>
@@ -129,46 +192,36 @@ export default function EmailNotificationCard({
             </Button>
           </ModalFooter>
         </deleteFetcher.Form>
-      </Modal>
-      <Modal
+      </CardModal>
+
+      <CardModal
         id="modal-test"
-        ref={testModalRef}
-        aria-labelledby="modal-test-heading"
-        aria-describedby="modal-test-description"
-        renderToPortal={false} // FIXME: https://github.com/trussworks/react-uswds/pull/1890#issuecomment-1023730448
+        ariaPrefix="modal-test"
+        modalRef={testModalRef}
+        heading="Test Email Notification"
+        description={<>A test message has been sent to {recipient}.</>}
       >
-        <ModalHeading id="modal-test-heading">
-          Test Email Notification
-        </ModalHeading>
-        <p id="modal-test-description">
-          A test message has been sent to {recipient}.
-        </p>
         <ModalFooter>
           <ModalToggleButton data-close-modal modalRef={testModalRef} closer>
             OK
           </ModalToggleButton>
         </ModalFooter>
-      </Modal>
-      <Modal
+      </CardModal>
+
+      <CardModal
         id="test-confirmation"
-        ref={testConfirmRef}
-        aria-labelledby="modal-confirm-heading"
-        aria-describedby="modal-confirm-description"
-        renderToPortal={false} // FIXME: https://github.com/trussworks/react-uswds/pull/1890#issuecomment-1023730448
+        ariaPrefix="modal-confirm"
+        modalRef={testConfirmRef}
+        heading="Test Email Confirmation"
+        description={
+          <>
+            This will send a generic test email to {recipient}. Do you wish to
+            continue?
+          </>
+        }
       >
-        <ModalHeading id="modal-confirm-heading">
-          Test Email Confirmation
-        </ModalHeading>
-        <p id="modal-confirm-description">
-          This will send a generic test email to {recipient}. Do you wish to
-          continue?
-        </p>
         <testFetcher.Form method="POST">
-          <ReCAPTCHA
-            onChange={(value) => {
-              setRecaptchaValid(Boolean(value))
-            }}
-          />
+          <ReCAPTCHA onChange={(value) => setRecaptchaValid(Boolean(value))} />
           <ModalFooter>
             <input type="hidden" name="recipient" value={recipient} />
             <input type="hidden" name="intent" value="sendTest" />
@@ -184,18 +237,66 @@ export default function EmailNotificationCard({
                 type="submit"
                 outline
                 data-close-modal
-                disabled={!(recaptchaValid && testFetcher.state === 'idle')}
+                disabled={!(recaptchaValid && testIdle)}
               >
                 <Icon.MailOutline
                   role="presentation"
-                  className="margin-y-neg-2px"
+                  className={iconClassName}
                 />
                 Send
               </Button>
             </ButtonGroup>
           </ModalFooter>
         </testFetcher.Form>
-      </Modal>
+      </CardModal>
     </>
+  )
+}
+
+export function EmailNotificationCard({
+  uuid,
+  name,
+  created,
+  recipient,
+  format,
+  noticeTypes,
+}: EmailNotificationVM) {
+  return (
+    <NotificationCard
+      uuid={uuid}
+      name={name}
+      created={created}
+      recipient={recipient}
+      editAction="edit"
+      deleteIntent="delete"
+      details={
+        <div className="display-flex">
+          <small>Notice Format: {format}</small>
+        </div>
+      }
+      typesLabel="Notice Types"
+      typesText={noticeTypes.join(', ')}
+    />
+  )
+}
+
+export function CircularEmailNotificationCard({
+  uuid,
+  name,
+  created,
+  recipient,
+  eventTypes,
+}: CircularsEventTypeSubscription) {
+  return (
+    <NotificationCard
+      uuid={uuid}
+      name={name}
+      created={created}
+      recipient={recipient}
+      editAction="circulars/edit"
+      deleteIntent="unsubscribe_EventType_Circulars"
+      typesLabel="Event Types"
+      typesText={eventTypes.map((eventType) => eventType).join(', ')}
+    />
   )
 }
