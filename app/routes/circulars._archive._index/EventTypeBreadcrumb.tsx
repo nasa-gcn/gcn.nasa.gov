@@ -19,8 +19,10 @@ import { useOnClickOutside } from 'usehooks-ts'
 
 import DetailsDropdownContent from '~/components/DetailsDropdownContent'
 import {
+  eventTypes,
   eventTypesHumanReadable,
   formatEventTypeSlug,
+  sortEventTypes,
 } from '~/routes/circulars/circulars.lib'
 
 export function EventTypeBreadcrumb({ eventType }: { eventType?: string }) {
@@ -60,38 +62,17 @@ export function EventTypeBreadcrumb({ eventType }: { eventType?: string }) {
                 style={{ maxHeight: '15rem', overflowY: 'auto' }}
               >
                 <ul className="usa-list usa-list--unstyled">
-                  {Object.entries(eventTypesHumanReadable)
-                    .sort(
-                      (
-                        [eventTypeA, { plural: pluralA }],
-                        [eventTypeB, { plural: pluralB }]
-                      ) => {
-                        const eventTypesBreadcrumbOrder: Record<
-                          string,
-                          number
-                        > = {
-                          Misc: 1,
-                          Retraction: 2,
-                        }
-
-                        return (
-                          (eventTypesBreadcrumbOrder[eventTypeA] ?? 0) -
-                            (eventTypesBreadcrumbOrder[eventTypeB] ?? 0) ||
-                          pluralA.localeCompare(pluralB)
-                        )
-                      }
-                    )
-                    .map(([eventType, { plural }]) => (
-                      <li key={eventType}>
-                        <Link
-                          to={`/circulars/types/${formatEventTypeSlug(eventType)}`}
-                          className="usa-link"
-                          onClick={() => setShowEventTypeDropdown(false)}
-                        >
-                          {plural}
-                        </Link>
-                      </li>
-                    ))}
+                  {sortEventTypes(eventTypes, 'plural').map((type) => (
+                    <li key={type}>
+                      <Link
+                        to={`/circulars/types/${formatEventTypeSlug(type)}`}
+                        className="usa-link"
+                        onClick={() => setShowEventTypeDropdown(false)}
+                      >
+                        {eventTypesHumanReadable[type].plural}
+                      </Link>
+                    </li>
+                  ))}
                 </ul>
               </CardBody>
             </DetailsDropdownContent>
