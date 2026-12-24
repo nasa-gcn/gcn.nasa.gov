@@ -90,7 +90,7 @@
     "usehooks-ts": "^3.0.2"
   },
   "devDependencies": {
-    "@architect/architect": "^12.0.0",
+    "@architect/architect": "^12.0.2",
     "@architect/plugin-lambda-invoker": "^2.0.3",
     "@architect/utils": "^6.0.3",
     "@aws-sdk/client-cognito-identity-provider": "3.1185.0",
