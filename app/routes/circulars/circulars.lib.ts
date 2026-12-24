@@ -375,19 +375,18 @@ export const eventTypesHumanReadable: Record<
 
 export type EventType = (typeof eventTypes)[number]
 
-const eventTypesSortOrder: Partial<Record<EventType, number>> = {
+const eventTypesSortOrder: Record<string, number> = {
   Misc: 1,
   Retraction: 2,
 }
 
-export function sortEventTypes<T extends string>(
-  types: readonly T[],
+export function sortEventTypes(
+  types: readonly string[],
   grammaticalNumber: 'singular' | 'plural' = 'singular'
-): T[] {
+): string[] {
   return [...types].sort((a, b) => {
     const orderDiff =
-      (eventTypesSortOrder[a as EventType] ?? 0) -
-      (eventTypesSortOrder[b as EventType] ?? 0)
+      (eventTypesSortOrder[a] ?? 0) - (eventTypesSortOrder[b] ?? 0)
     if (orderDiff !== 0) return orderDiff
     const nameA = eventTypesHumanReadable[a]?.[grammaticalNumber] ?? a
     const nameB = eventTypesHumanReadable[b]?.[grammaticalNumber] ?? b
