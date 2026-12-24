@@ -23,7 +23,6 @@ import { useOnClickOutside } from 'usehooks-ts'
 
 import DetailsDropdownContent from '~/components/DetailsDropdownContent'
 import {
-  type EventType,
   eventTypeIsValid,
   eventTypes,
   eventTypesHumanReadable,
@@ -87,7 +86,7 @@ function TriStateRow({
   onCycle,
   onNavigate,
 }: {
-  eventType: EventType
+  eventType: string
   state: EventTypeState
   onCycle: () => void
   onNavigate: () => void
@@ -177,10 +176,10 @@ export function EventTypeSelectorMenu({
   const [showContent, setShowContent] = useState(false)
   const submit = useSubmit()
 
-  const [pendingInclude, setPendingInclude] = useState<EventType[]>(() =>
+  const [pendingInclude, setPendingInclude] = useState<string[]>(() =>
     defaultEventTypes.filter(eventTypeIsValid)
   )
-  const [pendingExclude, setPendingExclude] = useState<EventType[]>(() =>
+  const [pendingExclude, setPendingExclude] = useState<string[]>(() =>
     defaultEventTypesExclude.filter(eventTypeIsValid)
   )
   const [pendingLogic, setPendingLogic] = useState<'AND' | 'OR'>(
@@ -200,7 +199,7 @@ export function EventTypeSelectorMenu({
 
   useOnClickOutside(ref, closeDropdown)
 
-  function cycleEventType(eventType: EventType) {
+  function cycleEventType(eventType: string) {
     if (pendingInclude.includes(eventType)) {
       setPendingInclude((curr) => curr.filter((type) => type !== eventType))
       setPendingExclude((curr) => [...curr, eventType])
