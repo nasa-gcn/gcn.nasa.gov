@@ -399,7 +399,7 @@ export function getEventTypeFromSlug(slugParam: string): EventType | undefined {
   return eventTypeSlugs[slugParam]
 }
 
-const eventTypeMatchers: Record<EventType, RegExp[]> = {
+export const eventTypeMatchers: Record<EventType, RegExp[]> = {
   Retraction: [
     /\bRetractions?\b/i,
     /\bnot\s+a\s+(?:GRB|GW|FRB|SN|SGR|neutrino)\b/i,
@@ -428,12 +428,12 @@ const eventTypeMatchers: Record<EventType, RegExp[]> = {
     /\bFermi(?:\s?(?:GBM|LAT)|\d{9})?\b/i,
     /\bSwift(?!\s?[:?/-]?(?:XRT|UVOT))\b/i,
     /\bSwift[:?/-]BAT\b/i,
-    /\bSVOM\(?!\/VT|\/C-GFT\)\b/i,
+    /\bSVOM(?!\/VT|\/C-GFT)\b/i,
     /\bINTEGRAL\b/i,
     /\bHETE\b/i,
     /\bKONUS\b/i,
     /\bAstroSat\b/i,
-    /\bHAWC(-\d{6}[A-Za-z])?:?$\b/i,
+    /\bHAWC(?:-\d{6}[A-Za-z])?\b/i,
     /\bGlowbug\b/i,
     /\bTERI\b/i,
     /\bVZLUSAT-2\b/i,

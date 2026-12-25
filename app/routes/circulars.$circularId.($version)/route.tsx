@@ -7,8 +7,18 @@
  */
 import type { HeadersFunction, LoaderFunctionArgs } from '@remix-run/node'
 import { json } from '@remix-run/node'
-import { Link, useLoaderData, useRouteLoaderData } from '@remix-run/react'
-import { Button, ButtonGroup, CardBody, Icon } from '@trussworks/react-uswds'
+import { Form, Link, useLoaderData, useRouteLoaderData } from '@remix-run/react'
+import type { ModalRef } from '@trussworks/react-uswds'
+import {
+  Button,
+  ButtonGroup,
+  CardBody,
+  Icon,
+  Modal,
+  ModalFooter,
+  ModalHeading,
+  ModalToggleButton,
+} from '@trussworks/react-uswds'
 import { useRef, useState } from 'react'
 import invariant from 'tiny-invariant'
 import { useOnClickOutside } from 'usehooks-ts'
@@ -23,6 +33,7 @@ import { FrontMatter } from '~/components/circularDisplay/FrontMatter'
 import { origin } from '~/lib/env.server'
 import { getCanonicalUrlHeaders, pickHeaders } from '~/lib/headers.server'
 import { useSearchString } from '~/lib/utils'
+import { usePermissionModerator } from '~/root'
 import type { BreadcrumbHandle } from '~/root/Title'
 
 export const handle: BreadcrumbHandle<typeof loader> = {
@@ -85,6 +96,7 @@ export default function () {
   const linkString = `/circulars/${circularId}${
     !latest && version ? `/${version}` : ''
   }`
+  const ref = useRef<ModalRef>(null)
 
   return (
     <>
@@ -135,10 +147,51 @@ export default function () {
           <Icon.Edit role="presentation" className="margin-y-neg-2px" />
           Edit
         </Link>
+        {usePermissionModerator() && (
+          <ModalToggleButton
+            opener
+            modalRef={ref}
+            type="button"
+            className="usa-button--secondary"
+          >
+            <Icon.Delete role="presentation" className="margin-y-neg-2px" />
+            Delete
+          </ModalToggleButton>
+        )}
         {result?.history && result.history.length > 0 && (
           <CircularsHistory circular={circularId} history={result?.history} />
         )}
       </ToolbarButtonGroup>
+      <Modal
+        id="modal-delete"
+        ref={ref}
+        aria-labelledby="modal-delete-heading"
+        aria-describedby="modal-delete-description"
+        renderToPortal={false} // FIXME: https://github.com/trussworks/react-uswds/pull/1890#issuecomment-1023730448
+      >
+        <Form method="POST" action="/circulars?index">
+          <input type="hidden" name="intent" value="delete" />
+          <input type="hidden" name="circularId" value={circularId} />
+          <input type="hidden" name="subject" value={frontMatter.subject} />
+          <input type="hidden" name="body" value={body} />
+          <ModalHeading id="modal-delete-heading">
+            Delete Client Credential
+          </ModalHeading>
+          <p id="modal-delete-description">
+            Are you sure that you want to delete the GCN Circular {circularId}{' '}
+            with subject “{frontMatter.subject}”?
+          </p>
+          <p>This action cannot be undone.</p>
+          <ModalFooter>
+            <ModalToggleButton modalRef={ref} closer outline>
+              Cancel
+            </ModalToggleButton>
+            <Button data-close-modal type="submit">
+              Delete
+            </Button>
+          </ModalFooter>
+        </Form>
+      </Modal>
       <h1 className="margin-bottom-0">GCN Circular {circularId}</h1>
       <FrontMatter {...frontMatter} />
       <Body className="margin-y-2">{body}</Body>

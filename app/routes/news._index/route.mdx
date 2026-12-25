@@ -30,6 +30,49 @@ import { Anchor } from '~/components/Anchor'
 <CollectionItem
     className="maxw-none grid-container"
     variantComponent={
+      <CollectionCalendarDate datetime='December 23, 2026' />
+    }
+>
+  <CollectionHeading headingLevel="h3">
+      <Anchor>ADAPT Notices, Schema v7.4.0</Anchor>
+  </CollectionHeading>
+  <CollectionDescription>
+
+    The GCN Team announces:
+    - [ADAPT Notices](/news#adapt-notices)
+    - [Schema v7.4.0](/news#schema-v740)
+
+    #### ADAPT Notices
+    The ADAPT Team and the GCN Team are pleased to announce the availability of ADAPT Notices via the new GCN in JSON format. The [Antarctic Demonstrator for the Advanced Particle-astrophysics Telescope (ADAPT)](https://adapt.physics.wustl.edu) is a NASA suborbital mission designed for a high-altitude balloon flight from Antarctica. The 0.5 m x 0.5 m cross-section instrument comprises a scintillating fiber tracker, an imaging CsI calorimeter, and a silicon strip detector for gamma-ray and cosmic-ray measurements. ADAPT will demonstrate key detector technologies for the larger space-based Advanced Particle-astrophysics Telescope (APT) mission and survey the sky for gamma-ray transients in the MeV - GeV energy range during its approximately 30-day flight. Launch attempts are ongoing and can be followed at [https://adapt-flight.org](https://adapt-flight.org). It is expected to provide prompt, degree-scale localizations and polarization measurements of several gamma-ray bursts (GRBs), with improved instantaneous sensitivity over existing instruments at energies below 100 MeV. There is a good chance that ADAPT could promptly localize one or more bursts to ~5 deg localization radius over the ~1 month flight.  These notices are published on the GCN Kafka topic `gcn.notices.adapt.alert`.  See the [ADAPT mission page](/missions/adapt) for a more extensive description of the information provided in these new Notices.
+
+
+    #### Schema v7.4.0
+    GCN Schema v7.4.0 is available with recent changes including new Notice types and examples ([Release Notes](https://github.com/nasa-gcn/gcn-schema/releases/tag/v7.4.0)).
+
+  </CollectionDescription>
+
+</CollectionItem>
+
+<CollectionItem
+    className="maxw-none grid-container"
+    variantComponent={
+      <CollectionCalendarDate datetime='December 18, 2026' />
+    }
+>
+  <CollectionHeading headingLevel="h3">
+      <Anchor>Circulars Issue Resolved</Anchor>
+  </CollectionHeading>
+  <CollectionDescription>
+
+    Many users noticed four unusual and off-topic GCN Circulars distributed on December 18, 2026. An individual who does not have a GCN account spoofed some emails from an authorized GCN user. Our system incorrectly accepted the emails as genuine because we had overly permissive DMARC email filtering rules tailored to some legacy missions. We have tightened the email validation in a way that should prevent this from recurring, and deleted the Circulars. If users are finding that their email-submitted Circulars are no longer being ingested, please contact our [helpdesk](/contact). No GCN user credentials or account information were compromised.
+
+  </CollectionDescription>
+
+</CollectionItem>
+
+<CollectionItem
+    className="maxw-none grid-container"
+    variantComponent={
       <CollectionCalendarDate datetime='December 9, 2026' />
     }
 >

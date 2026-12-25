@@ -381,8 +381,9 @@ export async function remove(circularId: number, request: Request) {
       status: 403,
     })
 
-  const db = await tables()
-  await db.circulars.delete({ circularId })
+  const circularVersionsAutoIncrement =
+    await getDynamoDBVersionAutoIncrement(circularId)
+  await circularVersionsAutoIncrement.delete()
 }
 
 /**
@@ -825,9 +826,10 @@ async function sendBulkCircularsTo(circular: Circular, to: string[]) {
 }
 
 export async function sendEventTypedEmails(circular: Circular) {
-  if (!circular.eventType) throw new Response(null, { status: 500 })
-  const to = await getEmailsForEventTypes(circular.eventType)
-  await sendBulkCircularsTo(circular, to)
+  if (circular.eventType) {
+    const to = await getEmailsForEventTypes(circular.eventType)
+    await sendBulkCircularsTo(circular, to)
+  }
 }
 
 export async function createEventTypeBasedCircularEmailSubscription(
