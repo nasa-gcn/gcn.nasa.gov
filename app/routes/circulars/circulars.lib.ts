@@ -309,7 +309,16 @@ export function formatAuthor({
   else return `${name} at ${affiliation} <${email}>`
 }
 
+/**
+ * Upper bound on the subject length that the event matchers will scan. Real
+ * Circular subjects are short (the longest in the seed data is 122 chars). The
+ * matchers run unanchored over the whole string, which is quadratic in the
+ * input length, so an abnormally long subject would waste CPU for no benefit.
+ */
+export const maxSubjectLengthForEventMatching = 1000
+
 export function parseEventFromSubject(value: string) {
+  if (value.length > maxSubjectLengthForEventMatching) return
   for (const [regexp, normalize] of subjectMatchers) {
     const startsWithMatch = RegExp(`^${regexp.source}`, regexp.flags).exec(
       value
@@ -563,6 +572,7 @@ export const eventTypeMatchers: Record<EventType, RegExp[]> = {
 }
 
 export function parseEventTypeFromSubject(subject: string): EventType[] {
+  if (subject.length > maxSubjectLengthForEventMatching) return ['Misc']
   const matches = (Object.keys(eventTypeMatchers) as EventType[]).filter(
     (eventType) =>
       eventTypeMatchers[eventType].some((pattern) => pattern.test(subject))
