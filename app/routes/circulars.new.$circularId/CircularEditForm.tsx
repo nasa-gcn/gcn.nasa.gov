@@ -25,6 +25,7 @@ import {
   type EventType,
   bodyIsValid,
   eventTypes,
+  maxSubjectLength,
   parseEventFromSubject,
   subjectIsValid,
   submitterIsValid,
@@ -224,6 +225,7 @@ export function CircularEditForm({
             name="subject"
             id="subject"
             type="text"
+            maxLength={maxSubjectLength}
             placeholder={useSubjectPlaceholder()}
             defaultValue={defaultSubject}
             required
