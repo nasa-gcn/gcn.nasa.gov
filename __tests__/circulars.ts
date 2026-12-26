@@ -18,7 +18,7 @@ import {
   formatEventTypeSlug,
   getEventTypeFromSlug,
   getModifiedFields,
-  maxSubjectLengthForEventMatching,
+  maxSubjectLength,
   parseEventFromSubject,
   parseEventTypeFromSubject,
   subjectIsValid,
@@ -205,12 +205,6 @@ describe('parseEventFromSubject', () => {
     expect(parseEventFromSubject('Sunday Brunch')).toBe(undefined)
     expect(parseEventFromSubject('Reminder-etc ')).toBe(undefined)
     expect(parseEventFromSubject('S231127cg')).toBe(undefined)
-  })
-
-  test('does not scan subjects longer than the matching limit', () => {
-    const longSubject =
-      'LIGO/Virgo'.repeat(maxSubjectLengthForEventMatching) + ' S200224ca'
-    expect(parseEventFromSubject(longSubject)).toBe(undefined)
   })
 
   describe('GRB', () => {
@@ -1468,6 +1462,11 @@ describe('subjectIsValid', () => {
   test('returns true on valid subject', () => {
     expect(subjectIsValid('GRB ABC000123')).toBe(true)
   })
+  test('returns false when the subject exceeds the maximum length', () => {
+    expect(
+      subjectIsValid('GRB ABC000123'.padEnd(maxSubjectLength + 1, 'x'))
+    ).toBe(false)
+  })
 })
 
 // Tests the event type tagging with eventTypeMatchers and parseEventTypeFromSubject
@@ -1858,11 +1857,6 @@ describe('parseEventTypeFromSubject', () => {
     {
       name: 'Misc pattern',
       subject: 'This is a test subject for a miscellaneous event type',
-      expected: ['Misc'],
-    },
-    {
-      name: 'subject longer than the matching limit falls back to Misc',
-      subject: 'GRB 230228A'.repeat(maxSubjectLengthForEventMatching),
       expected: ['Misc'],
     },
   ]
