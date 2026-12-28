@@ -184,12 +184,15 @@ export default function () {
                   id: key,
                   name: key,
                   label: value.plural,
-                  defaultChecked: notification.eventTypes.includes(key),
+                  defaultChecked:
+                    notification.eventTypes.includes(key) ||
+                    notification.eventTypes.includes('all'),
                 }
               }),
               id: 'all',
               name: 'all',
               label: 'All Circulars',
+              defaultChecked: notification.eventTypes.includes('all'),
             },
           ]}
         />

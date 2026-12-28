@@ -220,9 +220,13 @@ export default function () {
               </>
             </Grid>
           </Grid>
-          <p>
-            Circular email subscriptions now support filtering by type. To
-            recieve all circulars, create a new subscription and select all
+          <p className="usa-paragraph">
+            You can create multiple subscriptions to receive Circulars via
+            email. Circular email subscriptions supports filtering by type. To
+            recieve all circulars, create a new subscription and select the "All
+            Circulars" option. Creating multiple subscriptions to a given topic
+            with the same selected email address may result in duplication of
+            recieved messages.
           </p>
           {eventSpecificSubscriptions.length > 0 ? (
             <SegmentedCards>

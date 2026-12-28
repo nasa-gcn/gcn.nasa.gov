@@ -297,7 +297,7 @@ export function CircularEmailNotificationCard({
       recipient={recipient}
       editAction="circulars/edit"
       deleteIntent="unsubscribe_EventType_Circulars"
-      typesLabel={allCirculars ? 'All Circulars' : 'Event Types'}
+      typesLabel="Event Types"
       typesText={
         allCirculars
           ? 'All Circulars'
