@@ -30,6 +30,7 @@ import {
 import {
   CircularEmailNotificationCard,
   EmailNotificationCard,
+  NotificationCard,
 } from './EmailNotificationCards'
 import HeadingWithAddButton from '~/components/HeadingWithAddButton'
 import { verifyRecaptcha } from '~/components/ReCAPTCHA'
@@ -178,6 +179,31 @@ export default function () {
 
   const eventTypeEmails = useFeature('EVENTTYPE')
 
+  const newFormatedCircularSubs = userIsSubscribedToCircularEmails
+    ? [
+        <NotificationCard
+          key="all-circulars"
+          created={0}
+          name="Default Subscription"
+          recipient={email ?? ''}
+          editAction="circulars/edit"
+          uuid="all-circulars"
+          deleteIntent="unsubscribe_circulars"
+          typesLabel="All Circulars"
+          typesText="Previously Subscribed"
+        />,
+      ]
+    : []
+
+  newFormatedCircularSubs.push(
+    ...eventSpecificSubscriptions?.map((subscription) => (
+      <CircularEmailNotificationCard
+        key={subscription.uuid}
+        {...subscription}
+      />
+    ))
+  )
+
   return (
     <>
       <h1>Email Notifications</h1>
@@ -228,15 +254,9 @@ export default function () {
             with the same selected email address may result in duplication of
             recieved messages.
           </p>
-          {eventSpecificSubscriptions.length > 0 ? (
-            <SegmentedCards>
-              {eventSpecificSubscriptions.map((subscription) => (
-                <CircularEmailNotificationCard
-                  key={subscription.uuid}
-                  {...subscription}
-                />
-              ))}
-            </SegmentedCards>
+          {eventSpecificSubscriptions.length > 0 ||
+          userIsSubscribedToCircularEmails ? (
+            <SegmentedCards>{newFormatedCircularSubs}</SegmentedCards>
           ) : (
             'You are not currently subscribed to receive GCN Circulars via Email.'
           )}

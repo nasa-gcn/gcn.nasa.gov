@@ -80,7 +80,7 @@ type NotificationCardProps = Pick<
   typesText: string
 }
 
-function NotificationCard({
+export function NotificationCard({
   uuid,
   name,
   created,

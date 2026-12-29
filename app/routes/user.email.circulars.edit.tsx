@@ -26,6 +26,7 @@ import { eventTypesHumanReadable } from './circulars/circulars.lib'
 import type { CircularsEventTypeSubscription } from './user.email/email_circulars.server'
 import {
   createEventTypeCircularEmailNotification,
+  deleteCircularEmailNotification,
   getEventTypeCircularEmailNotification,
   updateEventTypeCircularEmailNotification,
 } from './user.email/email_circulars.server'
@@ -77,14 +78,27 @@ export async function action({ request }: ActionFunctionArgs) {
       break
     case 'update':
       if (!uuid) throw new Response(null, { status: 400 })
-      await updateEventTypeCircularEmailNotification({
-        sub: user.sub,
-        name: name.toString(),
-        recipient: recipient.toString(),
-        created: 0,
-        uuid: uuid.toString(),
-        eventTypes,
-      })
+      if (uuid == 'all-circulars') {
+        // Path to handle updating existing circular subscriptions
+        // create as new entry, then delete the old subscription
+        await createEventTypeCircularEmailNotification({
+          sub: user.sub,
+          name: name.toString(),
+          recipient: recipient.toString(),
+          created: 0,
+          eventTypes,
+        })
+        await deleteCircularEmailNotification(user.sub, user.email)
+      } else {
+        await updateEventTypeCircularEmailNotification({
+          sub: user.sub,
+          name: name.toString(),
+          recipient: recipient.toString(),
+          created: 0,
+          uuid: uuid.toString(),
+          eventTypes,
+        })
+      }
       break
     default:
       break
@@ -116,7 +130,15 @@ export async function loader({ request }: LoaderFunctionArgs) {
     eventTypes: [],
   }
   if (uuid != undefined) {
-    notification = await getEventTypeCircularEmailNotification(uuid, user.sub)
+    notification =
+      uuid === 'all-circulars'
+        ? {
+            ...notification,
+            name: 'Default Subscription',
+            eventTypes: ['all'],
+            uuid,
+          }
+        : await getEventTypeCircularEmailNotification(uuid, user.sub)
     intent = 'update'
   }
 
