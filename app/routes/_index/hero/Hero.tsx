@@ -31,7 +31,7 @@ export function Hero() {
           <FormGroup>
             <ButtonGroup>
               <Link to="/quickstart" className="usa-button">
-                <>Start streaming GCN Notices</>
+                <>Start streaming GCN Alerts</>
               </Link>
               <Link
                 to="/circulars"

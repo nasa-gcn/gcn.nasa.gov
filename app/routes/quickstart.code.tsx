@@ -7,7 +7,13 @@
  */
 import type { LoaderFunctionArgs } from '@remix-run/node'
 import { Form, Link, useLoaderData } from '@remix-run/react'
-import { Button, ButtonGroup, FormGroup } from '@trussworks/react-uswds'
+import {
+  Button,
+  ButtonGroup,
+  Checkbox,
+  FormGroup,
+} from '@trussworks/react-uswds'
+import { useState } from 'react'
 
 import { getUser } from './_auth/user.server'
 import { getClientCredential } from './user.credentials/client_credentials.server'
@@ -28,7 +34,10 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const { clientId, noticeFormat, ...rest } = Object.fromEntries(
     new URL(request.url).searchParams
   )
-  const noticeTypes = Object.keys(rest)
+  const hasAllCirculars = 'gcn.circulars' in rest
+  const noticeTypes = Object.keys(rest).filter(
+    (key) => !(hasAllCirculars && key.startsWith('gcn.circulars.'))
+  )
   const clientCredentialProps = await getClientCredential(clientId, user.sub)
   return {
     noticeFormat,
@@ -51,57 +60,58 @@ export default function () {
   )
 
   const listTopics = false
+  const [deduplicate, setDeduplicate] = useState(false)
+  const hasMultipleCircularTopics =
+    topics.filter((topic) => topic.startsWith('gcn.circulars')).length > 1
+
+  const deduplicateCheckbox = hasMultipleCircularTopics && (
+    <Checkbox
+      id="deduplicate"
+      name="deduplicate"
+      className="margin-bottom-2"
+      checked={deduplicate}
+      onChange={(e) => setDeduplicate(e.target.checked)}
+      label="Deduplicate Circulars"
+      labelDescription="Skip duplicate Circulars received across multiple event-type sub-topics."
+    />
+  )
+
+  const sampleCodeProps = {
+    clientName,
+    clientId,
+    clientSecret,
+    topics,
+    listTopics,
+    deduplicate: hasMultipleCircularTopics && deduplicate,
+    deduplicateCheckbox,
+  }
 
   return (
     <>
       <Tabs>
         <Tab label="Python">
-          <ClientSampleCode
-            {...{ clientName, clientId, clientSecret, topics, listTopics }}
-            language="py"
-          />
+          <ClientSampleCode {...sampleCodeProps} language="py" />
         </Tab>
         <Tab label="Node.js (ESM)">
-          <ClientSampleCode
-            {...{ clientName, clientId, clientSecret, topics, listTopics }}
-            language="mjs"
-          />
+          <ClientSampleCode {...sampleCodeProps} language="mjs" />
         </Tab>
         <Tab label="Node.js (CommonJS)">
-          <ClientSampleCode
-            {...{ clientName, clientId, clientSecret, topics, listTopics }}
-            language="cjs"
-          />
+          <ClientSampleCode {...sampleCodeProps} language="cjs" />
         </Tab>
         <Tab label="C/C++">
-          <ClientSampleCode
-            {...{ clientName, clientId, clientSecret, topics, listTopics }}
-            language="c"
-          />
+          <ClientSampleCode {...sampleCodeProps} language="c" />
         </Tab>
         <Tab label="C#">
-          <ClientSampleCode
-            {...{ clientName, clientId, clientSecret, topics, listTopics }}
-            language="cs"
-          />
+          <ClientSampleCode {...sampleCodeProps} language="cs" />
         </Tab>
         <Tab label="Java">
-          <ClientSampleCode
-            {...{ clientName, clientId, clientSecret, topics, listTopics }}
-            language="java"
-          />
+          <ClientSampleCode {...sampleCodeProps} language="java" />
         </Tab>
         <Tab label="Rust">
-          <ClientSampleCode
-            {...{ clientName, clientId, clientSecret, topics, listTopics }}
-            language="rs"
-          />
+          <ClientSampleCode {...sampleCodeProps} language="rs" />
         </Tab>
         <Tab label="PySpark">
-          <ClientSampleCode
-            {...{ clientName, clientId, clientSecret, topics, listTopics }}
-            language="pyspark"
-          />
+          <ClientSampleCode {...sampleCodeProps} language="pyspark" />
         </Tab>
       </Tabs>
       <Form method="GET" action="../alerts">

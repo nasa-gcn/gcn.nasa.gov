@@ -64,7 +64,6 @@ const NoticeTypeLinks: { [key: string]: string | undefined } = {
 export const JsonNoticeTypes: { [key: string]: string[] } = {
   ADAPT: ['gcn.notices.adapt.alert'],
   BOOM: ['gcn.notices.boom.alert'],
-  Circulars: ['gcn.circulars'],
   CHIME: ['gcn.notices.chime.frb'],
   'DSA-110': ['gcn.notices.dsa110.frb'],
   'Einstein Probe': ['gcn.notices.einstein_probe.wxt.alert'],
@@ -83,7 +82,6 @@ export const JsonNoticeTypes: { [key: string]: string[] } = {
 const JsonNoticeTypeLinks: { [key: string]: string | undefined } = {
   ADAPT: '/missions/adapt',
   BOOM: '/missions/boom',
-  Circulars: '/circulars',
   CHIME: '/missions/chime',
   'DSA-110': '/missions/dsa110',
   'Einstein Probe': '/missions/einstein-probe',
