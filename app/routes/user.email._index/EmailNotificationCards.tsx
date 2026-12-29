@@ -119,11 +119,13 @@ export function NotificationCard({
           <div className="tablet:grid-col flex-fill">
             <div className="segmented-card-headline">
               <h3 className="usa-card__heading margin-right-1">{name}</h3>
-              <p>
-                <small className="text-base-light">
-                  Created <TimeAgo time={created} />
-                </small>
-              </p>
+              {created > 0 && (
+                <p>
+                  <small className="text-base-light">
+                    Created <TimeAgo time={created} />
+                  </small>
+                </p>
+              )}
             </div>
             <div className="display-flex">
               <small>Recipient: {recipient}</small>
