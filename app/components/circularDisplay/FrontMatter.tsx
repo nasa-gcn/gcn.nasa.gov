@@ -17,6 +17,7 @@ import {
   type Circular,
   eventTypesHumanReadable,
   formatDateISO,
+  sortEventTypes,
 } from '~/routes/circulars/circulars.lib'
 
 const submittedHowMap = {
@@ -65,21 +66,7 @@ export function FrontMatter({
 >) {
   const searchString = useSearchString()
   const eventTypeFeatureFlag = useFeature('eventType')
-  const sortedEventTypes = eventType?.sort((eventTypeA, eventTypeB) => {
-    const eventTypesOrder: Record<string, number> = {
-      Misc: 1,
-      Retraction: 2,
-    }
-    const eventTypeAName =
-      eventTypesHumanReadable[eventTypeA]?.singular ?? eventTypeA
-    const eventTypeBName =
-      eventTypesHumanReadable[eventTypeB]?.singular ?? eventTypeB
-
-    return (
-      (eventTypesOrder[eventTypeA] ?? 0) - (eventTypesOrder[eventTypeB] ?? 0) ||
-      eventTypeAName.localeCompare(eventTypeBName)
-    )
-  })
+  const sortedEventTypes = eventType ? sortEventTypes(eventType) : undefined
   return (
     <>
       <FrontMatterItem label="Subject">{subject}</FrontMatterItem>

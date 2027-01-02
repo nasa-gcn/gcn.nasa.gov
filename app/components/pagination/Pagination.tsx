@@ -17,6 +17,9 @@ function getPageLink({
   query,
   startDate,
   endDate,
+  eventTypes,
+  eventTypesExclude,
+  eventTypesLogic,
   view,
 }: {
   page: number
@@ -24,6 +27,9 @@ function getPageLink({
   query?: string
   startDate?: string
   endDate?: string
+  eventTypes?: string[]
+  eventTypesExclude?: string[]
+  eventTypesLogic?: 'AND' | 'OR'
   view?: string
 }) {
   const searchParams = new URLSearchParams()
@@ -32,6 +38,13 @@ function getPageLink({
   if (query) searchParams.set('query', query)
   if (startDate) searchParams.set('startDate', startDate)
   if (endDate) searchParams.set('endDate', endDate)
+  eventTypes?.forEach((type) => searchParams.append('eventTypes', type))
+  eventTypesExclude?.forEach((type) =>
+    searchParams.append('eventTypesExclude', type)
+  )
+  if (eventTypes && eventTypes.length > 1 && eventTypesLogic) {
+    searchParams.set('eventTypesLogic', eventTypesLogic)
+  }
   searchParams.set('view', view || 'index')
 
   const searchString = searchParams.toString()
@@ -50,6 +63,9 @@ export default function Pagination({
   query?: string
   startDate?: string
   endDate?: string
+  eventTypes?: string[]
+  eventTypesExclude?: string[]
+  eventTypesLogic?: 'AND' | 'OR'
   view?: string
 }) {
   const pages = usePagination({ currentPage: page, totalPages })
