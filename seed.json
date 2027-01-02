@@ -6429,5 +6429,12 @@
       "sub": "default",
       "permission": "read"
     }
+  ],
+  "circulars_subscriptions": [
+    {
+      "sub": "default",
+      "email": "user@example.com",
+      "created": 1798490599041
+    }
   ]
 }
